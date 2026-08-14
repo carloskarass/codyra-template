@@ -7,7 +7,8 @@ KairAccessFrontEnd.
 
 - Keycloak Authorization Code + PKCE. Tokens solo en memoria.
 - Realm `kairaccess`, client `kairaccess-spa`.
-- Local: `http://127.0.0.1:8080`. Hosted: `https://keycloak.codyra.com.mx`.
+- Default (`npm start`): `https://keycloak.codyra.com.mx` (mismo IdP que
+  https://kairaccess.codyra.com.mx). Local `:8080`: `npm run start:local`.
 - `authGuard` restaura sesión con silent check-sso o completa el callback.
 - El interceptor pone `Authorization: Bearer` en llamadas a `environment.apiUrl`.
 - SuperAdmin es el único rol que envía `X-Community-Id`.

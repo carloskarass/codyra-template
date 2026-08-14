@@ -76,6 +76,17 @@
                   "with": "src/environments/environment.hosted.ts"
                 }
               ]
+            },
+            "local": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.local.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -94,6 +105,12 @@
             },
             "hosted": {
               "buildTarget": "CodyraTemplate:build:hosted",
+              "proxyConfig": "proxy.conf.js",
+              "host": "0.0.0.0",
+              "port": 4210
+            },
+            "local": {
+              "buildTarget": "CodyraTemplate:build:local",
               "proxyConfig": "proxy.conf.js",
               "host": "0.0.0.0",
               "port": 4210

@@ -39,9 +39,9 @@ function detectPeriod(): Period {
           <div class="login-icon">
             <mat-icon>lock_outline</mat-icon>
           </div>
-          <h2 class="login-title">Demo-App</h2>
+          <h2 class="login-title">Iniciar sesión</h2>
           <p class="login-subtitle">
-            {{ mockAuth ? 'Entrada local de prueba — sin Keycloak ni backend' : 'Accede con tu cuenta Codyra' }}
+            {{ mockAuth ? 'Entrada local de prueba — sin Keycloak ni backend' : 'Accedé con tu cuenta de KairAccess' }}
           </p>
         </div>
 

@@ -1,7 +1,7 @@
 # Demo-App (codyra-template)
 
-Starter Angular 20 de Codyra. Comparte IdP y API con KairAccess; no sustituye
-ese frontend.
+Starter Angular 20 de Codyra. Entra con el **mismo Keycloak que KairAccess**
+(realm `kairaccess`, client `kairaccess-spa`). No sustituye ese frontend.
 
 ## Arranque
 
@@ -13,16 +13,23 @@ npm start
 
 Queda en **http://localhost:4210** (el 4200 lo usa KairAccess).
 
-Login: Keycloak realm `kairaccess`, client `kairaccess-spa` (el mismo del
-frontend). `npm start` espera Keycloak en `http://127.0.0.1:8080`. Si no hay
-IdP local:
+`npm start` usa el IdP de producción: **https://keycloak.codyra.com.mx**
+(el mismo de https://kairaccess.codyra.com.mx). El login redirige ahí y
+vuelve al template con Authorization Code + PKCE.
+
+Si tenés Keycloak local en `:8080`:
 
 ```bash
-npm run start:hosted
+npm run start:local
 ```
 
-Eso usa `https://keycloak.codyra.com.mx`. El origin `http://localhost:4210`
-tiene que estar en los `redirectUris` del client.
+El client `kairaccess-spa` tiene que permitir estos orígenes (Valid Redirect
+URIs + Web Origins):
+
+- `http://localhost:4210/*`
+- `http://127.0.0.1:4210/*`
+- `http://localhost:4210/silent-check-sso.html`
+- `http://127.0.0.1:4210/silent-check-sso.html`
 
 `/api` se proxea al backend local en `localhost:3010` (igual que KairAccess).
 
