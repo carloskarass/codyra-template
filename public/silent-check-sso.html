@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Codyra silent sign-in</title>
+  </head>
+  <body>
+    <script>
+      // Silent check-sso relay (keycloak-js equivalent). Keycloak redirects this
+      // hidden iframe back here with ?code=...&state=... when an SSO session
+      // exists, or with an error param when it does not. We never keep tokens
+      // here — we just forward the final URL to the opener so the app can
+      // complete the PKCE exchange in the top frame (tokens stay in memory).
+      //
+      // Only forward to same-origin openers to avoid leaking the code to any
+      // other page that happens to host us.
+      (function () {
+        var targetOrigin = window.location.origin;
+        var message = {
+          kairos: { silentCheckSso: true },
+          url: window.location.href,
+        };
+        // We run inside the app's own hidden iframe, so the top frame here is
+        // window.parent (NOT window.opener, which is null for an iframe — an
+        // iframe is not a popup opened via window.open). Posting to window.parent
+        // reaches the app host which completes the PKCE exchange.
+        var target = window.parent !== window ? window.parent : window.opener;
+        if (target) {
+          try {
+            target.postMessage(message, targetOrigin);
+          } catch (e) {
+            // no-op — best-effort forward
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>

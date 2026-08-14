@@ -1,0 +1,75 @@
+// Paletas de colores Kairos (solo datos, sin funciones de Angular Material)
+$kairos-primary-palette: (
+  50: #ede9fa,
+  100: #d1c7f3,
+  200: #b39eec,
+  300: #9676e5,
+  400: #7e59e0,
+  500: #431fc7,
+  600: #3c1bb3,
+  700: #33169b,
+  800: #2a1283,
+  900: #1a085a,
+  A100: #c2b6ff,
+  A200: #a08cff,
+  A400: #6c48ff,
+  A700: #4d1aff,
+  contrast: (
+    50: #454546,
+    100: #454546,
+    200: #454546,
+    300: #fff,
+    400: #fff,
+    500: #fff,
+    600: #fff,
+    700: #fff,
+    800: #fff,
+    900: #fff,
+    A100: #454546,
+    A200: #fff,
+    A400: #fff,
+    A700: #fff,
+  ),
+);
+
+$kairos-accent-palette: (
+  50: #f3eafd,
+  100: #e0c6fa,
+  200: #c99cf7,
+  300: #b272f4,
+  400: #a05af2,
+  500: #8e42f0,
+  600: #803be0,
+  700: #6e32cc,
+  800: #5c29b8,
+  900: #3d1a99,
+  A100: #e0c6fa,
+  A200: #c99cf7,
+  A400: #a05af2,
+  A700: #6e32cc,
+  contrast: (
+    50: #454546,
+    100: #454546,
+    200: #454546,
+    300: #fff,
+    400: #fff,
+    500: #fff,
+    600: #fff,
+    700: #fff,
+    800: #fff,
+    900: #fff,
+    A100: #454546,
+    A200: #fff,
+    A400: #fff,
+    A700: #fff,
+  ),
+);
+
+$kairos-theme-config: (
+  color: (
+    primary: $kairos-primary-palette,
+    accent: $kairos-accent-palette,
+    // El warn lo puedes dejar vacío o documentar que se use el default en la app
+  ),
+  // Puedes agregar tipografía aquí si lo deseas, solo como datos
+);

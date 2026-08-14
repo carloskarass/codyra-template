@@ -1,0 +1,299 @@
+.k-data-grid-wrapper {
+  width: 100%;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(67, 31, 199, 0.06);
+  padding: 16px;
+  margin-bottom: 24px;
+  box-sizing: border-box;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.k-data-grid-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.k-data-grid-filter {
+  max-width: 60%;
+  flex: 1 1 60%;
+}
+
+.k-data-grid-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.k-data-grid-table-container {
+  overflow-x: auto;
+  position: relative;
+}
+
+/* Sticky actions column.
+
+   La columna se dimensiona SEGUN SU CONTENIDO, no con un ancho fijo. El
+   `width: 1%` es el modismo de tablas para "encogete al minimo": el algoritmo
+   de layout lo trata como una preferencia imposible y le da a la celda el ancho
+   minimo que su contenido necesita, que con `white-space: nowrap` es la fila de
+   botones completa.
+
+   Antes esto clavaba `width: var(--actions-min-width, 132px)`. Con `box-sizing:
+   border-box` los 32px de padding que Material le pone a `.mat-mdc-cell` salen
+   de esos 132, dejando 100px de caja de contenido para tres botones de 40px mas
+   dos gaps de 4px = 128px. Se cortaban 28px, en TODOS los anchos de viewport
+   por igual -- medido: 193 elementos recortados en 19 pantallas.
+
+   `--actions-min-width` sigue siendo el piso configurable, y como piso no puede
+   recortar: `min-width` solo ensancha. Bajado a 0 por defecto para no imponer
+   una columna mas ancha de lo que el consumidor necesita. */
+.k-data-grid-table th.mat-mdc-header-cell.mat-column-actions,
+.k-data-grid-table th.mat-header-cell.mat-column-actions,
+.k-data-grid-table td.mat-mdc-cell.mat-column-actions,
+.k-data-grid-table td.mat-cell.mat-column-actions {
+  background: #fff;
+  z-index: 2;
+  white-space: nowrap;
+  width: 1%;
+  min-width: var(--actions-min-width, 0);
+}
+.k-data-grid-table td.mat-mdc-cell.mat-column-actions,
+.k-data-grid-table td.mat-cell.mat-column-actions {
+  text-align: left;
+}
+.k-data-grid-table td.mat-mdc-cell.mat-column-actions .k-actions-wrapper {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.k-data-grid-table td.mat-mdc-cell.mat-column-actions .mat-mdc-icon-button,
+.k-data-grid-table td.mat-mdc-cell.mat-column-actions .mat-icon-button,
+.k-data-grid-table td.mat-cell.mat-column-actions .mat-mdc-icon-button,
+.k-data-grid-table td.mat-cell.mat-column-actions .mat-icon-button {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.k-data-grid-table th.mat-header-cell.mat-column-actions .cdk-drag {
+  white-space: nowrap;
+}
+.k-data-grid-table th.mat-mdc-header-cell.mat-column-actions .cdk-drag {
+  white-space: nowrap;
+}
+
+.dark-theme .k-data-grid-table th.mat-mdc-header-cell.mat-column-actions,
+.dark-theme .k-data-grid-table td.mat-mdc-cell.mat-column-actions,
+.dark-theme .k-data-grid-table th.mat-header-cell.mat-column-actions,
+.dark-theme .k-data-grid-table td.mat-cell.mat-column-actions {
+  background: #2a2a2a;
+  border-right-color: #444;
+}
+
+.k-data-grid-table {
+  width: 100%;
+  min-width: 600px;
+}
+
+/* A footer row is always declared so the column defs stay complete, but it only
+   becomes visible when the consumer supplies a `footer` map. */
+.k-data-grid-table tr.k-footer-hidden {
+  display: none;
+}
+
+/* Interactive rows, opt-in via `rowClickable`. The focus ring is not decorative:
+   these rows are reachable by keyboard, so the focus has to be visible. */
+.k-data-grid-table tr.k-row-clickable {
+  cursor: pointer;
+}
+
+.k-data-grid-table tr.k-row-clickable:focus-visible {
+  outline: 2px solid var(--color-primary, #431fc7);
+  outline-offset: -2px;
+}
+
+th.mat-header-cell,
+td.mat-cell {
+  font-family: "League Spartan", "Roboto", Arial, sans-serif;
+  font-size: 1rem;
+  transition: color 0.3s ease;
+}
+
+th.mat-header-cell {
+  color: #431fc7;
+  font-weight: 700;
+}
+
+td.mat-cell {
+  color: #454546;
+}
+
+@media (max-width: 900px) {
+  .k-data-grid-table {
+    min-width: 400px;
+    font-size: 0.9rem;
+  }
+  .k-data-grid-wrapper {
+    padding: 8px;
+  }
+
+  /* En movil la columna de acciones se aprieta TODO lo que se puede sin tocar
+     el tamano de los botones.
+
+     Medido en /properties a 320px: la celda mide 184px de los 240px visibles
+     del contenedor, o sea 77% del ancho util gastado en botones antes de ver un
+     solo dato. Se descompone en 32px de padding + 3x48 de boton + 2x4 de gap.
+     Los 48px son el minimo tactil de Material y de WCAG 2.5.5, asi que lo unico
+     que puede ceder es el padding y el gap: 184 -> 160px.
+
+     Es una mejora chica a proposito. El ancho lo dominan los botones, y contra
+     eso solo hay dos salidas de verdad: mostrar MENOS acciones en movil (menu
+     de desbordamiento) o mover la columna al final para que primero se vea el
+     dato que identifica la fila. Las dos cambian como se usa la app en las 24
+     pantallas con grid, asi que son decision de producto, no un ajuste de CSS.
+     Peor es /cards, con seis acciones: 340px de columna contra 310px de ancho
+     visible -- la columna sola es mas ancha que la tabla entera. */
+  .k-data-grid-table th.mat-mdc-header-cell.mat-column-actions,
+  .k-data-grid-table td.mat-mdc-cell.mat-column-actions {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .k-data-grid-table td.mat-mdc-cell.mat-column-actions .k-actions-wrapper {
+    gap: 0;
+  }
+}
+
+/* Dark theme support - usando approach más directo */
+.dark-theme .k-data-grid-wrapper {
+  background: #2a2a2a !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3) !important;
+  border: 1px solid #404040 !important;
+}
+
+/* Dark theme support for filter */
+.dark-theme .k-data-grid-filter .mat-form-field-label {
+  color: #b0b0b0 !important;
+}
+
+.dark-theme .k-data-grid-filter .mat-input-element {
+  color: #ffffff !important;
+}
+
+.dark-theme .k-data-grid-filter .mat-form-field-underline {
+  background-color: #404040 !important;
+}
+
+.dark-theme .k-data-grid-filter .mat-form-field-ripple {
+  background-color: #6547d2 !important;
+}
+
+.dark-theme .k-data-grid-filter .mat-label {
+  color: #b0b0b0 !important;
+}
+
+.dark-theme .k-data-grid-filter.mat-focused .mat-form-field-label {
+  color: #6547d2 !important;
+}
+
+/* Dark theme support for table */
+.dark-theme .k-data-grid-table {
+  background-color: transparent !important;
+}
+
+.dark-theme th.mat-header-cell {
+  color: #6547d2 !important;
+  background-color: #1a1a1a !important;
+  border-bottom: 1px solid #404040 !important;
+}
+
+.dark-theme td.mat-cell {
+  color: #e0e0e0 !important;
+  border-bottom: 1px solid #2a2a2a !important;
+}
+
+.dark-theme .mat-row:hover {
+  background-color: #333333 !important;
+}
+
+/* Dark theme support for toolbar buttons */
+.dark-theme .k-data-grid-actions .mat-icon-button {
+  color: #b0b0b0 !important;
+}
+
+.dark-theme .k-data-grid-actions .mat-icon-button:hover {
+  background-color: rgba(67, 31, 199, 0.1) !important;
+  color: #6547d2 !important;
+}
+
+.dark-theme .k-data-grid-actions .mat-icon-button.mat-primary {
+  color: #6547d2 !important;
+}
+
+/* Dark theme support for paginator */
+.dark-theme .mat-paginator {
+  background-color: transparent !important;
+  color: #e0e0e0 !important;
+  border-top: 1px solid #404040 !important;
+}
+
+.dark-theme .mat-paginator-page-size-label,
+.dark-theme .mat-paginator-range-label {
+  color: #b0b0b0 !important;
+}
+
+.dark-theme .mat-paginator-page-size-select {
+  color: #e0e0e0 !important;
+}
+
+.dark-theme .mat-select-arrow {
+  color: #b0b0b0 !important;
+}
+
+.dark-theme .mat-paginator-navigation-first,
+.dark-theme .mat-paginator-navigation-previous,
+.dark-theme .mat-paginator-navigation-next,
+.dark-theme .mat-paginator-navigation-last {
+  color: #b0b0b0 !important;
+}
+
+.dark-theme .mat-paginator-navigation-first:not(.mat-button-disabled),
+.dark-theme .mat-paginator-navigation-previous:not(.mat-button-disabled),
+.dark-theme .mat-paginator-navigation-next:not(.mat-button-disabled),
+.dark-theme .mat-paginator-navigation-last:not(.mat-button-disabled) {
+  color: #6547d2 !important;
+}
+
+.dark-theme .mat-paginator-navigation-first:hover:not(.mat-button-disabled),
+.dark-theme .mat-paginator-navigation-previous:hover:not(.mat-button-disabled),
+.dark-theme .mat-paginator-navigation-next:hover:not(.mat-button-disabled),
+.dark-theme .mat-paginator-navigation-last:hover:not(.mat-button-disabled) {
+  background-color: rgba(67, 31, 199, 0.1) !important;
+}
+
+/* Dark theme support for action buttons in table */
+.dark-theme .mat-icon-button {
+  color: #b0b0b0 !important;
+}
+
+.dark-theme .mat-icon-button:hover {
+  background-color: rgba(67, 31, 199, 0.1) !important;
+  color: #6547d2 !important;
+}
+
+.dark-theme .mat-icon-button.mat-primary {
+  color: #6547d2 !important;
+}
+
+.dark-theme .mat-icon-button.mat-accent {
+  color: #ff8a5a !important;
+}
+
+.dark-theme .mat-icon-button.mat-warn {
+  color: #ff5722 !important;
+}

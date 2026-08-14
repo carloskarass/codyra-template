@@ -1,0 +1,18 @@
+<div class="k-back-title-wrapper">
+  <!--
+    Sin aria-label este boton no tiene nombre accesible: un lector de pantalla
+    anuncia "boton" y nada mas. Medido con axe en /qr-codes/new, `button-name`
+    critical. El icono arrow_back no cuenta como nombre.
+  -->
+  <button
+    mat-icon-button
+    color="primary"
+    class="k-back-btn"
+    aria-label="Volver"
+    title="Volver"
+    (click)="goBack()"
+  >
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+  <h1 class="k-back-title">{{ text }}</h1>
+</div>

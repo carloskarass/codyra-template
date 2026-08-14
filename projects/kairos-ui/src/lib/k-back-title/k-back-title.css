@@ -1,0 +1,42 @@
+.k-back-title-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.k-back-btn {
+  /* Tokens con literal de respaldo. Con los literales quemados este boton
+     conservaba fondo lavanda claro en modo oscuro, ajeno al resto de la
+     pantalla. */
+  color: var(--color-primary-text, #431fc7) !important;
+  background: var(--color-primary-subtle, #f3f1fd) !important;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgba(67, 31, 199, 0.08);
+}
+.k-back-title {
+  /*
+    Mismo arreglo que k-title, que se hizo antes y dejo a este hermano atras.
+    Con #431fc7 quemado, el titulo de cada pantalla de detalle se pintaba con
+    el primario del tema CLARO sobre fondo oscuro: 2.06:1 contra los 4.5:1 de
+    WCAG AA, medido con axe en /qr-codes/new.
+
+    Que se me escapara este archivo teniendo el otro delante es el argumento
+    para que la auditoria cubra pantallas de detalle y no solo listas.
+  */
+  color: var(--color-primary-text, #431fc7);
+  font-family: "League Spartan", "Roboto", Arial, sans-serif;
+  font-size: 2.2rem;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: 1px;
+  line-height: 1.1;
+}
+@media (max-width: 900px) {
+  .k-back-title {
+    font-size: 1.5rem;
+    text-align: center;
+  }
+  .k-back-title-wrapper {
+    justify-content: center;
+  }
+}

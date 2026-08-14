@@ -1,0 +1,29 @@
+.k-title {
+  /*
+    Token con el literal como respaldo, no el literal a secas.
+
+    Quemado a #431fc7 el titulo de pagina se pintaba con el primario del tema
+    CLARO tambien en modo oscuro: medido con axe, 2.06:1 sobre el fondo
+    #0f0f0f contra los 4.5:1 de WCAG AA. El encabezado principal de cada
+    pantalla quedaba casi ilegible, en las siete auditadas.
+
+    El respaldo mantiene el comportamiento para quien consuma la libreria sin
+    la capa de tokens, y en modo claro --color-primary-text resuelve al mismo
+    #431fc7, asi que ahi no cambia nada.
+  */
+  color: var(--color-primary-text, #431fc7);
+  font-family: "League Spartan", "Roboto", Arial, sans-serif;
+  font-size: 2.2rem;
+  font-weight: 700;
+  margin: 0px;
+  letter-spacing: 1px;
+  line-height: 1.1;
+  text-align: left;
+}
+
+@media (max-width: 900px) {
+  .k-title {
+    font-size: 1.5rem;
+    text-align: center;
+  }
+}

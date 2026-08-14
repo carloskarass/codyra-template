@@ -1,0 +1,2115 @@
+@use "@angular/material" as mat;
+@use "kairos-theme" as kairos;
+
+// ═══════════════════════════════════════════════
+// TIPOGRAFIA — League Spartan autoalojada + size-adjust
+// ═══════════════════════════════════════════════
+//
+// POR QUE EXISTE ESTE BLOQUE
+//
+// La rampa tipografica completa (--text-*, --space-*, alturas de fila, paddings)
+// se escribio cuando la app renderizaba Roboto de verdad: League Spartan estaba
+// declarada pero nunca se descargaba. Al arreglar la carga, cada etiqueta se
+// encogio sin que ningun token cambiara.
+//
+// Medido sobre los binarios (tabla OS/2 y bounding box del glifo 'x' en `glyf`,
+// las dos fuentes de acuerdo, o sea no es una metrica mal declarada):
+//
+//   League Spartan  sxHeight 821/2000  = 0.4105 em
+//   Roboto          sxHeight 1082/2048 = 0.5283 em   -> League Spartan es 22.30% menor
+//   cap height      1320/2000 vs 1456/2048           -> solo 7.16% menor
+//
+// La perdida es casi toda de altura de x, que es la que el ojo lee como
+// "tamaño". Por eso se percibe como que TODO encogio: League Spartan a 14px se
+// lee como Roboto a 10.88px.
+//
+// POR QUE size-adjust Y NO SUBIR EL font-size RAIZ
+//
+// Los 12 --space-* y los 7 --text-* son rem, mas 464 valores rem literales en 52
+// archivos — pero --sidebar-width: 260px y --header-height: 64px son px fijos.
+// Subir la raiz pondria --space-16 en 82px dentro de un header de 64px.
+// `size-adjust` escala los contornos y las metricas de la fuente SIN tocar el
+// font-size computado, asi que rem, em y line-height sin unidad no se enteran.
+//
+// POR QUE 115% Y NO 128.70%
+//
+// 128.70% restauraria la altura de x exacta de Roboto, pero deja las mayusculas
+// 19.48% mas altas que las de Roboto y las lineas 18.65% mas largas que aquello
+// para lo que se diseñaron los layouts (medido sobre los anchos de avance del
+// alfabeto minusculo). 115% recupera algo mas de la mitad de la altura de x
+// (queda -10.65% contra Roboto) y mantiene el largo de linea dentro de +6.02%.
+//
+// size-adjust va en TODOS los bloques. Si falta en uno, ese peso se renderiza a
+// otro tamaño visual que el resto.
+//
+// POR QUE AUTOALOJADA Y NO fonts.gstatic.com
+//
+// 1. El calibrado de arriba esta atado a ESTOS binarios. Si Google publica v16
+//    con otra altura de x, el 115% deja de significar lo que dice este comentario
+//    y nadie se entera.
+// 2. Las URLs de gstatic son artefactos opacos de una hoja de estilos que no
+//    controlamos. Si rotan, se rompen los cinco pesos a la vez y el fallo es
+//    SILENCIOSO: el navegador cae al respaldo y la app simplemente "se ve un
+//    poco distinta". Sin error, sin fallo de build, sin alerta.
+// 3. Cuesta 2 archivos y 44 KB: League Spartan en Google Fonts es una fuente
+//    VARIABLE — los cinco pesos apuntan al mismo woff2 por subconjunto. Se
+//    verifico: el CSS de Google emite 15 bloques @font-face que referencian solo
+//    3 URLs distintas (vietnamese, latin-ext, latin).
+// 4. `public/` ya esta cableado como raiz de assets estaticos en angular.json,
+//    asi que el deploy (nginx en el Pi) los sirve sin tocar nada.
+//
+// Contrapartida honesta: los archivos quedan congelados en v15. Aqui eso es una
+// caracteristica, no un costo — ver el punto 1.
+//
+// El subconjunto vietnamese se descarta: es un producto es-MX y esos glifos no
+// aparecen. Ojo con el argumento facil: NO ahorra bytes en runtime, porque
+// `unicode-range` ya impide que un subconjunto sin uso se descargue. Lo que
+// ahorra es un tercer binario que habria que versionar y mantener.
+//
+// latin-ext SI se queda: latin cubre todo el español (U+0000-00FF incluye
+// á é í ó ú ñ ü), pero los nombres de residentes traen diacriticos de fuera de
+// esa franja.
+//
+// El <link> de Google Fonts salio de index.html. El `preconnect` a
+// fonts.gstatic.com se queda, pero ahora justificado por Material Icons /
+// Material Symbols, que siguen viniendo de ahi.
+
+// ── League Spartan — latin-ext ───────────────
+// Va antes que latin a proposito: U+0304, U+0308 y U+0329 estan en los dos
+// rangos y gana la ultima declaracion, igual que en el CSS de Google.
+@font-face {
+  font-family: "League Spartan";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  size-adjust: 115%;
+  src: url("/fonts/league-spartan-v15-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7,
+    U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
+    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "League Spartan";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 115%;
+  src: url("/fonts/league-spartan-v15-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7,
+    U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
+    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "League Spartan";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  size-adjust: 115%;
+  src: url("/fonts/league-spartan-v15-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7,
+    U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
+    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "League Spartan";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  size-adjust: 115%;
+  src: url("/fonts/league-spartan-v15-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7,
+    U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
+    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "League Spartan";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  size-adjust: 115%;
+  src: url("/fonts/league-spartan-v15-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7,
+    U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
+    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+// ── League Spartan — latin ───────────────────
+@font-face {
+  font-family: "League Spartan";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  size-adjust: 115%;
+  src: url("/fonts/league-spartan-v15-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "League Spartan";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 115%;
+  src: url("/fonts/league-spartan-v15-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "League Spartan";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  size-adjust: 115%;
+  src: url("/fonts/league-spartan-v15-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "League Spartan";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  size-adjust: 115%;
+  src: url("/fonts/league-spartan-v15-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "League Spartan";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  size-adjust: 115%;
+  src: url("/fonts/league-spartan-v15-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+// ── Respaldos con metricas igualadas ─────────
+//
+// `size-adjust` es POR @font-face, asi que sin esto la ventana de
+// `font-display: swap` renderiza el respaldo al 100% y League Spartan aterriza
+// al 115%: un salto de tamaño VISIBLE, y mas grande que el de hoy. Es ademas el
+// FOUT que ya estaba anotado en la lista de deuda: la cascada terminaba en
+// `sans-serif`, que en Android es Roboto.
+//
+// Cada respaldo es una familia propia con un solo `local()`, no varios bloques
+// de la misma familia: si `local()` no resuelve, la familia simplemente no
+// coincide y CSS pasa a la siguiente. Apilar bloques con el mismo nombre de
+// familia depende de que el navegador reintente dentro de la familia, que no
+// esta garantizado.
+//
+// Objetivo a igualar — League Spartan al 115%, medido en Chromium a 100px
+// (canvas TextMetrics), no calculado:
+//   altura de x  0.4105 x 1.15 = 0.472075 em
+//   ascenso      0.70   x 1.15 = 0.805     (Chromium usa hhea/typo, NO usWin*:
+//   descenso     0.22   x 1.15 = 0.253      medido fontBoundingBox 81/25 a 100px
+//   line gap     0                          contra usWinAscent 1.1525, descartado)
+//
+// Los overrides se multiplican POR size-adjust, por eso van divididos entre el.
+// Las alturas de x medidas de los respaldos (tabla OS/2 de los binarios reales
+// de C:\Windows\Fonts y del woff2 de Roboto):
+//   Segoe UI  1024/2048 = 0.500000 -> 0.472075/0.5      = 94.42%
+//   Roboto    1082/2048 = 0.528320 -> 0.472075/0.528320 = 89.35%
+//   Arial     1062/2048 = 0.518555 -> 0.472075/0.518555 = 91.04%
+// Las variantes Bold tienen la MISMA altura de x que las regulares (verificado
+// en segoeuib.ttf y arialbd.ttf), asi que los dos cubos comparten numeros.
+//
+// Dos cubos de peso por familia (regular y bold) en vez de cinco: 600 cae en
+// sintetico durante una ventana de menos de un segundo, y no vale cinco bloques
+// mas por familia.
+//
+// Lo que NO se pudo medir aqui (maquina Windows): Helvetica Neue y el
+// -apple-system real de macOS/iOS. Helvetica Neue publica 517/1000 = 0.517, a
+// 0.3% de Arial, asi que comparten bloque; el error es invisible. SF Pro no es
+// direccionable por `local()` de forma fiable.
+
+@font-face {
+  font-family: "League Spartan Fallback Segoe";
+  font-style: normal;
+  font-weight: 100 500;
+  src: local("Segoe UI");
+  size-adjust: 94.42%;
+  ascent-override: 85.26%;
+  descent-override: 26.8%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "League Spartan Fallback Segoe";
+  font-style: normal;
+  font-weight: 501 900;
+  src: local("Segoe UI Bold");
+  size-adjust: 94.42%;
+  ascent-override: 85.26%;
+  descent-override: 26.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "League Spartan Fallback Roboto";
+  font-style: normal;
+  font-weight: 100 500;
+  src: local("Roboto");
+  size-adjust: 89.35%;
+  ascent-override: 90.1%;
+  descent-override: 28.32%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "League Spartan Fallback Roboto";
+  font-style: normal;
+  font-weight: 501 900;
+  src: local("Roboto Bold");
+  size-adjust: 89.35%;
+  ascent-override: 90.1%;
+  descent-override: 28.32%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "League Spartan Fallback Helvetica";
+  font-style: normal;
+  font-weight: 100 500;
+  src: local("Helvetica Neue"), local("Helvetica"), local("Arial");
+  size-adjust: 91.04%;
+  ascent-override: 88.42%;
+  descent-override: 27.79%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "League Spartan Fallback Helvetica";
+  font-style: normal;
+  font-weight: 501 900;
+  src: local("Helvetica Neue Bold"), local("Helvetica Bold"),
+    local("Arial Bold");
+  size-adjust: 91.04%;
+  ascent-override: 88.42%;
+  descent-override: 27.79%;
+  line-gap-override: 0%;
+}
+
+// Use M2 functions with the correct prefix
+$kairos-primary: mat.m2-define-palette(kairos.$kairos-primary-palette, 500);
+$kairos-accent: mat.m2-define-palette(kairos.$kairos-accent-palette, 500);
+$kairos-warn: mat.m2-define-palette(mat.$m2-red-palette);
+
+// Tipografia del tema Material.
+//
+// Sin esto los componentes de Material usan su Roboto por defecto, asi que la
+// app terminaba con dos tipografias: la del sistema de diseño en el HTML propio
+// y Roboto en cada boton, campo, tabla y dialogo. Declararla aqui hace que
+// League Spartan sea la unica, y de paso deja de hacer falta descargar Roboto
+// (ver el comentario en index.html).
+//
+// Las tres familias "League Spartan Fallback *" van entre League Spartan y la
+// cascada original: son las caras con metricas igualadas de arriba. Sin ellas
+// declaradas aqui el trabajo de igualar metricas no se usa nunca.
+$kairos-typography: mat.m2-define-typography-config(
+  $font-family:
+    '"League Spartan", "League Spartan Fallback Segoe", "League Spartan Fallback Roboto", "League Spartan Fallback Helvetica", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+);
+
+// Tema claro
+$kairos-light-theme: mat.m2-define-light-theme(
+  (
+    color: (
+      primary: $kairos-primary,
+      accent: $kairos-accent,
+      warn: $kairos-warn,
+    ),
+    typography: $kairos-typography,
+  )
+);
+
+// Tema oscuro
+//
+// El tono de la paleta se queda en 500, igual que en claro. Se probo cambiarlo
+// a 200 para que el texto de los botones planos cumpliera contraste, y fue un
+// error: en M2 el tono default gobierna tambien el RELLENO de los botones
+// solidos y arrastra el mapa `contrast:` de ese tono. Verificado en el CSS de
+// produccion emitido -- con 200 quedaba
+// `--mat-button-filled-container-color: #b39eec` con
+// `--mat-button-filled-label-text-color: #454546`, o sea 4.11:1, POR DEBAJO del
+// 4.5:1 que el cambio buscaba garantizar, y ademas repintaba todos los CTAs de
+// la app de purpura de marca a lavanda palido.
+//
+// El texto de los botones planos se corrige abajo, apuntando solo a las
+// variables de etiqueta, sin tocar el relleno.
+$kairos-dark-theme: mat.m2-define-dark-theme(
+  (
+    color: (
+      primary: $kairos-primary,
+      accent: $kairos-accent,
+      warn: $kairos-warn,
+    ),
+    typography: $kairos-typography,
+  )
+);
+
+// Aplicar tema claro por defecto
+@include mat.all-component-themes($kairos-light-theme);
+
+// Aplicar tema oscuro cuando la clase dark-theme esté presente
+.dark-theme {
+  @include mat.all-component-themes($kairos-dark-theme);
+}
+
+// ═══════════════════════════════════════════════
+// RESET DE BOX MODEL
+// ═══════════════════════════════════════════════
+// Sin esto todo el árbol es `content-box`, y entonces `width: 100%` resuelve al
+// ancho de CONTENIDO del padre y el padding y el borde se SUMAN encima: cualquier
+// regla que combine las tres cosas renderiza más ancho que la caja que la contiene.
+//
+// Medido en /residents/:id/view a 390px antes de este reset: el formulario
+// declaraba `width: 100%` (358px), padding 12+12 y borde 1+1, y renderizaba 384px
+// dentro de una caja de 358 — borde derecho en 400 contra un viewport de 390. Un
+// desborde CONSTANTE de 10px a 320, 390, 768 y 1440; constante en vez de
+// proporcional es la firma de un error de box model.
+//
+// Un escaneo de reglas con `width:100%` + padding + borde sin `box-sizing`
+// encontró 28 ocurrencias en 17 archivos (.form-container, .form-error,
+// .form-info, .not-found, .error-message, .inbox-card). La mayoría vive dentro de
+// un padre ya padeado, así que desbordan su contenedor sin llegar a la página.
+//
+// `border-box` es además lo que Angular Material ya asume. Ver P1-13 en
+// docs/ux/ux-findings.md.
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+// ═══════════════════════════════════════════════
+// DESIGN TOKENS — Sistema de diseño Kairos
+// ═══════════════════════════════════════════════
+// Capa primitiva: valores crudos de color
+// Capa semántica: roles que consumen los componentes
+// Escala 4px base para espaciado
+// Tipografía modular 1.25 (16px base)
+// ═══════════════════════════════════════════════
+
+:root {
+  // ── Primitivas de color ──────────────────────
+  --kairos-primary: #431fc7;
+  --kairos-primary-light: #6547d2;
+  --kairos-primary-lighter: #e8e2fa;
+  --kairos-primary-dark: #2e1488;
+  --kairos-primary-darker: #1a085a;
+  // Primario legible COMO TEXTO sobre las superficies oscuras. Ver la nota en
+  // .dark-theme: los otros tonos de la rampa no llegan a 4.5:1 sobre #2a2a2a.
+  --kairos-primary-on-dark: #a996ec;
+
+  --kairos-accent: #ff6b35;
+  --kairos-accent-light: #ff8a5a;
+  --kairos-accent-dark: #e5471b;
+
+  --kairos-gray-50: #fafaff;
+  --kairos-gray-100: #f0f0f5;
+  --kairos-gray-200: #e0e0e8;
+  --kairos-gray-300: #c0c0cc;
+  --kairos-gray-400: #9090a0;
+  --kairos-gray-500: #606070;
+  --kairos-gray-600: #454550;
+  --kairos-gray-700: #333340;
+  --kairos-gray-800: #24242e;
+  --kairos-gray-900: #1a1a22;
+
+  // Variantes legibles COMO TEXTO sobre las superficies oscuras. Ver la nota en
+  // .dark-theme: los tonos de arriba estan pensados para escribir sobre blanco
+  // y sobre fondo oscuro no llegan ni a la mitad de los 4.5:1 de WCAG AA.
+  --kairos-success-on-dark: #66bb6a;
+  --kairos-warning-on-dark: #ffb74d;
+  --kairos-danger-on-dark: #ff8a80;
+  --kairos-info-on-dark: #64b5f6;
+
+  --kairos-success: #2e7d32;
+  --kairos-success-light: #e8f5e9;
+  --kairos-warning: #f57f17;
+  /* A second warning value, for TEXT. --kairos-warning is an amber tuned for
+     borders and fills; as a foreground it measures 2.49:1 on its own
+     -light background and 2.65:1 on white, so it cannot legally carry text.
+     #b34700 measures 5.18:1 / 5.50:1 -- comfortably past WCAG AA rather than
+     scraping it (#bf5000 would pass at 4.53:1, with no margin for the
+     colour-mixed backgrounds some callouts use). Same hue family, readable. */
+  --kairos-warning-strong: #b34700;
+  --kairos-warning-light: #fff8e1;
+  --kairos-danger: #c62828;
+  --kairos-danger-light: #ffebee;
+  --kairos-info: #1565c0;
+  --kairos-info-light: #e3f2fd;
+
+  // ── Semánticos: modo claro ──────────────────
+  --color-bg: var(--kairos-gray-50);
+  --color-surface: #ffffff;
+  --color-surface-hover: var(--kairos-gray-100);
+  --color-surface-raised: #ffffff;
+  --color-border: var(--kairos-gray-200);
+  --color-border-strong: var(--kairos-gray-300);
+  --color-divider: var(--kairos-gray-200);
+
+  --color-text: var(--kairos-gray-900);
+  --color-text-secondary: var(--kairos-gray-600);
+  --color-text-tertiary: var(--kairos-gray-400);
+  --color-text-disabled: var(--kairos-gray-300);
+  --color-text-inverse: #ffffff;
+  /* Alias, not a new colour. 26 declarations across 11 files -- the sidebar,
+     the dashboard, account-statement, fines, payments, expenses, residents --
+     already reference var(--color-text-muted), and it was never defined
+     anywhere. An undefined custom property inside var() with no fallback is
+     invalid at computed-value time, so for an inherited property like `color`
+     the declaration is discarded and the element inherits its parent instead:
+     every "secondary" text on those screens was rendering at full primary
+     colour. Defined here to make those declarations resolve, at the same value
+     their authors clearly intended. Must also be declared in .dark-theme below
+     -- that class sits on <body> while this block is :root, so a single alias
+     would compute once against the light value and inherit down unchanged. */
+  --color-text-muted: var(--kairos-gray-600);
+
+  --color-primary: var(--kairos-primary);
+  --color-primary-hover: var(--kairos-primary-dark);
+  --color-primary-active: var(--kairos-primary-darker);
+  --color-primary-subtle: var(--kairos-primary-lighter);
+  --color-primary-text: var(--kairos-primary);
+
+  --color-accent: var(--kairos-accent);
+  --color-accent-hover: var(--kairos-accent-dark);
+
+  --color-success: var(--kairos-success);
+  --color-success-subtle: var(--kairos-success-light);
+  --color-warning: var(--kairos-warning);
+  --color-warning-subtle: var(--kairos-warning-light);
+  /* Use this for warning TEXT and warning icons; --color-warning stays for
+     borders and fills. Splitting the two is the only way to keep the amber
+     recognisable on a border while the label beside it stays readable. */
+  --color-warning-text: var(--kairos-warning-strong);
+  --color-danger: var(--kairos-danger);
+  --color-danger-subtle: var(--kairos-danger-light);
+  --color-info: var(--kairos-info);
+  --color-info-subtle: var(--kairos-info-light);
+
+  // ── Espaciado (escala 4px) ──────────────────
+  --space-0: 0;
+  --space-1: 0.25rem;  // 4px
+  --space-2: 0.5rem;   // 8px
+  --space-3: 0.75rem;  // 12px
+  --space-4: 1rem;     // 16px
+  --space-5: 1.25rem;  // 20px
+  --space-6: 1.5rem;   // 24px
+  --space-8: 2rem;     // 32px
+  --space-10: 2.5rem;  // 40px
+  --space-12: 3rem;    // 48px
+  --space-16: 4rem;    // 64px
+  --space-20: 5rem;    // 80px
+
+  // ── Tipografía ─────────────────────────────
+  // Las "League Spartan Fallback *" son las caras con metricas igualadas
+  // declaradas arriba del archivo; evitan el salto de tamaño de font-display:
+  // swap. Ver el bloque de tipografia al inicio.
+  --font-family: "League Spartan", "League Spartan Fallback Segoe",
+    "League Spartan Fallback Roboto", "League Spartan Fallback Helvetica",
+    -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-family-mono: "Courier New", Courier, monospace;
+
+  --text-xs: 0.75rem;    // 12px
+  --text-sm: 0.875rem;   // 14px
+  --text-base: 1rem;     // 16px
+  --text-lg: 1.25rem;    // 20px
+  --text-xl: 1.5rem;     // 24px
+  --text-2xl: 2rem;      // 32px
+  --text-3xl: 2.5rem;    // 40px
+
+  --leading-none: 1;
+  --leading-tight: 1.15;
+  --leading-snug: 1.3;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.6;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --tracking-normal: 0;
+  --tracking-wide: 0.02em;
+  --tracking-wider: 0.05em;
+
+  // ── Bordes y radius ─────────────────────────
+  --radius-none: 0;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  // ── Sombras ────────────────────────────────
+  --shadow-sm: 0 1px 2px rgba(67, 31, 199, 0.06);
+  --shadow-md: 0 4px 12px rgba(67, 31, 199, 0.08);
+  --shadow-lg: 0 8px 24px rgba(67, 31, 199, 0.10);
+  --shadow-xl: 0 12px 36px rgba(67, 31, 199, 0.12);
+  --shadow-primary: 0 4px 12px rgba(67, 31, 199, 0.25);
+
+  // ── Motion ─────────────────────────────────
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 350ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  // ── Z-index ────────────────────────────────
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-overlay: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+
+  // ── Layout ─────────────────────────────────
+  --sidebar-width: 260px;
+  --header-height: 64px;
+}
+
+// ── Modo oscuro: re-mapeo semántico ─────────────────
+.dark-theme {
+  // Solo re-mapeamos los semánticos que cambian
+  --color-bg: var(--dark-bg-primary, #0f0f0f);
+  --color-surface: var(--dark-surface, #2a2a2a);
+  --color-surface-hover: var(--dark-surface-variant, #333333);
+  --color-surface-raised: var(--dark-bg-tertiary, #242424);
+  --color-border: var(--dark-border, #404040);
+  --color-border-strong: #555555;
+  --color-divider: var(--dark-divider, #2a2a2a);
+
+  --color-text: var(--dark-text-primary, #ffffff);
+  --color-text-secondary: var(--dark-text-secondary, #e0e0e0);
+  --color-text-tertiary: var(--dark-text-tertiary, #b0b0b0);
+  --color-text-disabled: var(--dark-text-disabled, #777777);
+  --color-text-inverse: var(--kairos-gray-900);
+  /* See the note in :root. Redeclared here so the alias tracks the theme. */
+  --color-text-muted: var(--dark-text-secondary, #e0e0e0);
+
+  --color-primary: var(--kairos-primary-light);
+  --color-primary-hover: #7a60d8;
+  --color-primary-active: var(--kairos-primary-lighter);
+  --color-primary-subtle: rgba(67, 31, 199, 0.15);
+
+  /*
+    El primario COMO TEXTO no puede ser el mismo que el primario como relleno.
+
+    Medido con axe: #6547d2 sobre la superficie de tarjeta #2a2a2a da 2.31:1
+    contra los 4.5:1 de WCAG 1.4.3 AA. Menos de la mitad. Servia para pintar
+    botones, donde el texto va encima en blanco, pero no para escribir con el.
+
+    --kairos-primary-on-dark se eligio midiendo contra las CUATRO superficies
+    oscuras, no solo la peor: 5.65:1 sobre #2a2a2a, 7.54:1 sobre #0f0f0f,
+    6.11:1 sobre #242424 y 4.97:1 sobre el #333333 del hover. El candidato mas
+    saturado (#9c8ae8) cumplia en tres y se caia a 4.34:1 justo en el hover,
+    que es un estado facil de no revisar.
+  */
+  --color-primary-text: var(--kairos-primary-on-dark);
+
+  /*
+    LOS CUATRO COLORES DE ESTADO SE ACLARAN EN OSCURO, Y SE MIDEN CONTRA EL CHIP.
+
+    Los tonos del tema claro estan pensados para escribir sobre blanco. Contra
+    #333333 -- --dark-surface-variant, la superficie de hover, la mas clara de
+    las cuatro oscuras y por lo tanto el peor caso -- no llegan ni a la mitad de
+    los 4.5:1 de WCAG AA: exito 2.46:1, peligro 2.25:1, info 2.20:1. Solo el de
+    exito salio en la auditoria, porque era el unico presente en las pantallas
+    muestreadas; los otros dos estaban igual de rotos sin que nadie los viera.
+
+    (Correccion. Esta lista decia "exito 2.46, peligro 2.35, aviso 2.35, info
+    2.23" sin nombrar el fondo, y sin fondo un ratio no se puede reproducir ni
+    refutar: ese era el defecto real, no los valores. El 2.46 del exito sale
+    exacto contra #333333, asi que ese era el fondo; peligro e info estaban
+    corridos por centesimas. El 2.35 del aviso era una copia del de peligro --
+    el ambar y el rojo no coinciden contra NINGUN fondo. Y el ambar no pertenece
+    a este grupo: da 4.77:1 contra #333333 y 5.42:1 contra #2a2a2a, que es el
+    mismo 5.42 que cita el parrafo de abajo. Su problema estaba en el chip, no
+    en la superficie. Todo este bloque es luminancia relativa WCAG en sRGB,
+    componiendo las capas translucidas sobre el fondo que se nombra.)
+
+    Aca habia una nota afirmando que el ambar no necesitaba variante porque
+    medía 5.42:1. El numero era cierto, pero medido contra la SUPERFICIE y no
+    contra el chip, que es donde el texto realmente se apoya: sobre su propio
+    fondo translucido daba 4.28:1. Los valores de abajo se midieron contra el
+    chip compuesto Y contra la superficie, y cumplen en los dos.
+
+      exito    #66bb6a  chip 5.33:1  superficie 6.07:1
+      peligro  #ff8a80  chip 5.79:1  superficie 6.29:1
+      aviso    #ffb74d  chip 7.45:1  superficie 8.29:1
+      info     #64b5f6  chip 5.80:1  superficie 6.48:1
+  */
+  /*
+    POR QUE ESTOS TRES NO LLEVAN VARIANTE -text Y EL AMBAR SI.
+
+    Leido rapido, el bloque de abajo parece el mismo defecto que se corrigio en
+    --color-warning: un token de RELLENO al que se le asigna un valor pensado
+    para TEXTO. No lo es, y revertirlo rompe cosas. Medido antes de tocar nada:
+
+    El ambar es el caso raro. --color-warning NO se aclara en oscuro -- se queda
+    en #f57f17 -- asi que su texto quedaba en 4.29:1 sobre el chip y necesitaba
+    --color-warning-text aparte. Estos tres SI se aclaran aca abajo, y sobre una
+    superficie oscura ese mismo tono claro sirve para los DOS papeles, texto y
+    borde, porque ambos contrastan contra un fondo oscuro. No hay que dividir
+    nada.
+
+    Devolver estos tres al tono del tema claro en modo oscuro no arregla nada y
+    rompe cuatro cosas (ratios calculados con la formula de luminancia relativa
+    de WCAG, componiendo sobre la superficie real):
+
+      .filter-btn.active (inventory-list.component.ts) -- el UNICO relleno
+      solido con estos tokens en todo src/
+        hoy        #1a1a22 sobre #64b5f6   7.81:1
+        revertido  #1a1a22 sobre #1565c0   3.01:1   FALLA 1.4.3
+
+      borde de los ~47 banners .form-error / .list-error, contra #2a2a2a
+        hoy        #ff8a80   6.29:1
+        revertido  #c62828   2.55:1   FALLA 1.4.11 (3:1)
+
+      borde de exito (profile.component.ts), contra #2a2a2a
+        hoy        #66bb6a   6.07:1
+        revertido  #2e7d32   2.80:1   FALLA 1.4.11
+
+      borde-izquierdo de info (.form-info mas abajo), contra #2a2a2a
+        hoy        #64b5f6   6.48:1
+        revertido  #1565c0   2.50:1   FALLA 1.4.11
+
+    Y no hay ganancia del otro lado que compense: el unico relleno solido de la
+    app es justo el que se rompe. Todo el resto de los usos de relleno son
+    bordes o color-mix al 10-15%, que sobre oscuro tambien quieren el tono
+    claro. Por eso se conflacionan a proposito.
+  */
+  --color-success: var(--kairos-success-on-dark);
+  --color-success-subtle: rgba(46, 125, 50, 0.15);
+  --color-warning-text: var(--kairos-warning-on-dark);
+  --color-warning-subtle: rgba(245, 127, 23, 0.15);
+  --color-danger: var(--kairos-danger-on-dark);
+  --color-danger-subtle: rgba(198, 40, 40, 0.15);
+  --color-info: var(--kairos-info-on-dark);
+  --color-info-subtle: rgba(21, 101, 192, 0.15);
+
+  --shadow-sm: 0 1px 2px rgba(67, 31, 199, 0.25);
+  --shadow-md: 0 4px 12px rgba(67, 31, 199, 0.3);
+  --shadow-lg: 0 8px 24px rgba(67, 31, 199, 0.35);
+  --shadow-xl: 0 12px 36px rgba(67, 31, 199, 0.4);
+  --shadow-primary: 0 4px 12px rgba(67, 31, 199, 0.4);
+}
+
+// ── prefers-reduced-motion ──────────────────────────
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+// Variables de colores Kairos para modo nocturno (legacy)
+:root {
+  // Colores del branding Kairos
+  --kairos-primary: #431fc7;
+  --kairos-primary-light: #6547d2;
+  --kairos-primary-dark: #2e1488;
+  --kairos-accent: #ff6b35;
+  --kairos-accent-light: #ff8a5a;
+  --kairos-accent-dark: #e5471b;
+
+  // Grises para modo oscuro con mejor contraste
+  --dark-bg-primary: #0f0f0f;
+  --dark-bg-secondary: #1a1a1a;
+  --dark-bg-tertiary: #242424;
+  --dark-surface: #2a2a2a;
+  --dark-surface-variant: #333333;
+
+  // Textos para modo oscuro
+  --dark-text-primary: #ffffff;
+  --dark-text-secondary: #e0e0e0;
+  --dark-text-tertiary: #b0b0b0;
+  --dark-text-disabled: #777777;
+
+  // Bordes y divisores
+  --dark-border: #404040;
+  --dark-divider: #2a2a2a;
+}
+
+body {
+  margin: 0;
+  transition: background-color var(--duration-base) var(--ease-in-out),
+              color var(--duration-base) var(--ease-in-out);
+  font-family: var(--font-family);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  line-height: var(--leading-normal);
+}
+
+// Estilos para el modo claro (explícito, por si se necesita)
+.light-theme {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+// Estilos para el modo oscuro con colores Kairos
+.dark-theme {
+  background-color: var(--dark-bg-primary);
+  color: var(--dark-text-primary);
+
+  // Layout principal
+  .layout-root {
+    background-color: var(--dark-bg-primary);
+  }
+
+  // Container principal
+  .container {
+    background-color: var(--dark-bg-primary) !important;
+    color: var(--dark-text-primary);
+  }
+
+  // Header
+  .header {
+    background: linear-gradient(
+      135deg,
+      var(--kairos-primary-dark),
+      var(--kairos-primary)
+    ) !important;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+  }
+
+  // Componentes de Angular Material
+  .mat-toolbar {
+    background-color: var(--dark-bg-secondary) !important;
+    color: var(--dark-text-primary) !important;
+  }
+
+  .mat-card {
+    background-color: var(--dark-surface) !important;
+    color: var(--dark-text-primary) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+    border: 1px solid var(--dark-border);
+  }
+
+  .mat-card-title {
+    color: var(--dark-text-primary) !important;
+  }
+
+  .mat-card-content {
+    color: var(--dark-text-secondary) !important;
+  }
+
+  .mat-table {
+    background-color: var(--dark-surface) !important;
+    color: var(--dark-text-primary) !important;
+  }
+
+  .mat-header-cell {
+    background-color: var(--dark-bg-tertiary) !important;
+    color: var(--dark-text-primary) !important;
+    border-bottom: 1px solid var(--dark-border) !important;
+  }
+
+  .mat-cell {
+    color: var(--dark-text-secondary) !important;
+    border-bottom: 1px solid var(--dark-divider) !important;
+  }
+
+  .mat-row:hover {
+    background-color: var(--dark-surface-variant) !important;
+  }
+
+  // Form fields
+  .mat-form-field {
+    .mat-label {
+      color: var(--dark-text-tertiary) !important;
+    }
+
+    .mat-input-element {
+      color: var(--dark-text-primary) !important;
+    }
+
+    .mat-form-field-underline {
+      background-color: var(--dark-border) !important;
+    }
+
+    .mat-form-field-ripple {
+      background-color: var(--kairos-primary-light) !important;
+    }
+  }
+
+  .mat-focused .mat-form-field-label {
+    color: var(--kairos-primary-light) !important;
+  }
+
+  // Botones
+  .mat-button,
+  .mat-raised-button,
+  .mat-flat-button {
+    color: var(--dark-text-primary) !important;
+  }
+
+  .mat-button-primary {
+    background-color: var(--kairos-primary) !important;
+    color: white !important;
+  }
+
+  .mat-button-accent {
+    background-color: var(--kairos-accent) !important;
+    color: white !important;
+  }
+
+  // Inputs y selects
+  .mat-select-value {
+    color: var(--dark-text-primary) !important;
+  }
+
+  .mat-select-arrow {
+    color: var(--dark-text-tertiary) !important;
+  }
+
+  // Dividers y borders
+  .mat-divider {
+    border-top-color: var(--dark-divider) !important;
+  }
+
+  // Scrollbars
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--dark-bg-secondary);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--dark-surface-variant);
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--kairos-primary-light);
+  }
+
+  // Páginas específicas
+  .page-title {
+    color: var(--dark-text-primary) !important;
+  }
+
+  .page-subtitle {
+    color: var(--dark-text-secondary) !important;
+  }
+
+  // Formularios
+  .form-actions {
+    border-top: 1px solid var(--dark-border) !important;
+    background-color: var(--dark-bg-secondary) !important;
+  }
+
+  // Floating Action Button
+  .mat-fab {
+    background-color: var(--kairos-primary) !important;
+    color: white !important;
+    box-shadow: 0 4px 12px rgba(67, 31, 199, 0.3) !important;
+  }
+
+  .mat-fab:hover {
+    background-color: var(--kairos-primary-light) !important;
+    box-shadow: 0 6px 16px rgba(67, 31, 199, 0.4) !important;
+  }
+
+  // Chips y badges
+  .mat-chip {
+    background-color: var(--dark-surface-variant) !important;
+    color: var(--dark-text-primary) !important;
+  }
+
+  .mat-chip.mat-primary {
+    background-color: var(--kairos-primary) !important;
+    color: white !important;
+  }
+
+  // Tooltips
+  .mat-tooltip {
+    background-color: var(--dark-surface) !important;
+    color: var(--dark-text-primary) !important;
+    border: 1px solid var(--dark-border);
+  }
+
+  // Snackbars
+  .mat-snack-bar-container {
+    background-color: var(--dark-surface) !important;
+    color: var(--dark-text-primary) !important;
+    border: 1px solid var(--dark-border);
+  }
+
+  // Dialogs
+  .mat-dialog-container {
+    background-color: var(--dark-surface) !important;
+    color: var(--dark-text-primary) !important;
+    border: 1px solid var(--dark-border);
+  }
+
+  .mat-dialog-title {
+    color: var(--dark-text-primary) !important;
+  }
+
+  .mat-dialog-content {
+    color: var(--dark-text-secondary) !important;
+  }
+
+  // Menu y dropdowns
+  .mat-menu-panel {
+    background-color: var(--dark-surface) !important;
+    border: 1px solid var(--dark-border);
+  }
+
+  .mat-menu-item {
+    color: var(--dark-text-secondary) !important;
+  }
+
+  .mat-menu-item:hover {
+    background-color: var(--dark-surface-variant) !important;
+    color: var(--dark-text-primary) !important;
+  }
+
+  // Select panels
+  .mat-select-panel {
+    background-color: var(--dark-surface) !important;
+    border: 1px solid var(--dark-border);
+  }
+
+  .mat-option {
+    color: var(--dark-text-secondary) !important;
+  }
+
+  .mat-option:hover {
+    background-color: var(--dark-surface-variant) !important;
+    color: var(--dark-text-primary) !important;
+  }
+
+  .mat-option.mat-selected {
+    background-color: rgba(67, 31, 199, 0.2) !important;
+    color: var(--kairos-primary-light) !important;
+  }
+
+  // Progress bars y spinners
+  .mat-progress-bar-fill::after {
+    background-color: var(--kairos-primary-light) !important;
+  }
+
+  .mat-progress-spinner circle {
+    stroke: var(--kairos-primary-light) !important;
+  }
+
+  // Paginator específico
+  .mat-paginator {
+    background-color: transparent !important;
+    color: var(--dark-text-primary) !important;
+    border-top: 1px solid var(--dark-border);
+  }
+
+  .mat-paginator-page-size-label,
+  .mat-paginator-range-label {
+    color: var(--dark-text-secondary) !important;
+  }
+
+  .mat-paginator-navigation-first,
+  .mat-paginator-navigation-previous,
+  .mat-paginator-navigation-next,
+  .mat-paginator-navigation-last {
+    color: var(--dark-text-secondary) !important;
+  }
+
+  .mat-paginator-navigation-first:not(.mat-button-disabled),
+  .mat-paginator-navigation-previous:not(.mat-button-disabled),
+  .mat-paginator-navigation-next:not(.mat-button-disabled),
+  .mat-paginator-navigation-last:not(.mat-button-disabled) {
+    color: var(--kairos-primary-light) !important;
+  }
+
+  .mat-paginator-navigation-first:hover:not(.mat-button-disabled),
+  .mat-paginator-navigation-previous:hover:not(.mat-button-disabled),
+  .mat-paginator-navigation-next:hover:not(.mat-button-disabled),
+  .mat-paginator-navigation-last:hover:not(.mat-button-disabled) {
+    background-color: rgba(67, 31, 199, 0.1) !important;
+  }
+
+  .mat-paginator-page-size-select {
+    color: var(--dark-text-primary) !important;
+  }
+
+  .mat-select-value-text {
+    color: var(--dark-text-primary) !important;
+  }
+
+  // Expansion panels
+  .mat-expansion-panel {
+    background-color: var(--dark-surface) !important;
+    color: var(--dark-text-primary) !important;
+    border: 1px solid var(--dark-border);
+  }
+
+  .mat-expansion-panel-header {
+    color: var(--dark-text-primary) !important;
+  }
+
+  .mat-expansion-panel-content {
+    color: var(--dark-text-secondary) !important;
+  }
+
+  // Botones de acción en tablas
+  .mat-icon-button {
+    color: var(--dark-text-secondary) !important;
+  }
+
+  .mat-icon-button:hover {
+    background-color: rgba(67, 31, 199, 0.1) !important;
+    color: var(--kairos-primary-light) !important;
+  }
+
+  .mat-icon-button.mat-primary {
+    color: var(--kairos-primary-light) !important;
+  }
+
+  .mat-icon-button.mat-accent {
+    color: var(--kairos-accent) !important;
+  }
+
+  .mat-icon-button.mat-warn {
+    color: #ff5722 !important;
+  }
+
+  // K-Data-Grid en modo oscuro: el wrapper NO pinta superficie. Ver la nota de
+  // "una sola superficie" más abajo. Se declara aquí, con !important y con la
+  // especificidad de .dark-theme, porque /fines carga la copia local de la
+  // librería (ViewEncapsulation.None) cuyo propio
+  // `.dark-theme .k-data-grid-wrapper { background:#2a2a2a !important }`
+  // se vuelve global apenas se visita esa pantalla.
+  k-data-grid .k-data-grid-wrapper {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  // ~100 lines of dark-mode grid rules used to live here and NONE of them ever
+  // applied. Every selector used pre-MDC Material class names. Counted in the
+  // live DOM on /usuarios: .mat-table 0, .mat-header-cell 0, .mat-cell 0,
+  // .mat-row 0, .mat-paginator 0, .mat-icon-button 0, .mat-form-field-label 0,
+  // .mat-input-element 0 -- against .mat-mdc-table 1, .mat-mdc-header-cell 7,
+  // .mat-mdc-cell 70, .mat-mdc-row 10. Angular Material 20 renders the MDC
+  // names only.
+  //
+  // The visible consequence: the grid's dark tones came from Material's stock
+  // dark theme, not from this design system. Measured backgrounds were
+  // .card #2a2a2a but table/header/cells #424242, so the table floated as a
+  // lighter rectangle over the card, with a tonal step right above the
+  // paginator.
+  //
+  // They are not retargeted here, they are gone: the replacement lives outside
+  // .dark-theme, keyed on the semantic --color-* layer, which already flips per
+  // theme. See "Grid surfaces and text" further down. Rules that need to differ
+  // per theme belong there only if the semantic layer genuinely cannot express
+  // them -- so far, none do.
+}
+
+/* You can add global styles to this file, and also import other style files */
+
+/* JSON example tooltip — wider, monospace, pre-wrap */
+.json-example-tooltip {
+  max-width: 600px !important;
+  white-space: pre-wrap !important;
+  font-family: 'Courier New', Courier, monospace !important;
+  font-size: 11px !important;
+  line-height: 1.5 !important;
+}
+
+/* Confirm dialog panel styling to match app patterns */
+.confirm-dialog-panel .mat-mdc-dialog-container,
+.confirm-dialog-panel .mat-dialog-container {
+  border-radius: var(--radius-lg) !important;
+  overflow: hidden;
+  box-shadow: var(--shadow-xl) !important;
+}
+.confirm-dialog-panel .mat-dialog-title {
+  font-weight: var(--weight-semibold);
+  padding: var(--space-5) var(--space-6) 0 var(--space-6);
+}
+.confirm-dialog-panel .mat-dialog-content,
+.confirm-dialog-panel .cd-content {
+  padding: var(--space-3) var(--space-6) 0 var(--space-6);
+  color: var(--color-text-secondary);
+}
+.confirm-dialog-panel .mat-dialog-actions,
+.confirm-dialog-panel .cd-actions {
+  padding: var(--space-4) var(--space-5) var(--space-5) var(--space-5);
+  gap: var(--space-3);
+}
+
+/* There was a `@media (max-width: 480px)` block here giving the dialog
+   container `width: calc(100% - 32px)` to carve out a mobile gutter. It did the
+   opposite of what it looks like: `100%` resolves against the PANE, and the
+   pane was already clamped to 80vw by Material M2, so this subtracted a second
+   32px from a surface that was too narrow to begin with. Measured at a 320px
+   viewport: pane 256px, surface 224px — 32px lost right here. The gutter now
+   comes from the `maxWidth: calc(100vw - 32px)` in ConfirmService, which is
+   applied to the pane itself, so it is a gutter against the VIEWPORT and is
+   counted exactly once. */
+
+/* Global form layout helpers (pixel-perfect parity for catalog detail pages) */
+.form-container {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-4);
+  max-width: 800px;
+  margin: 0 auto;
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.form-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-bottom: var(--space-4);
+}
+
+/* The metadata banner introduces the form below it, so its box must line up
+   with .form-container's at every breakpoint — a banner narrower than the form
+   it introduces reads as a rendering bug. Every screen that uses .form-info
+   overrides .form-container to `max-width: 100%`, so this tracks that: full
+   width, zero side margins (the `auto` pair computes to 0 here), and the only
+   spacing is the gap down to the form. Do NOT reintroduce a side margin or a
+   fixed max-width in the responsive block below without giving .form-container
+   the identical treatment. */
+.form-info {
+  background: var(--color-info-subtle);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  margin: 0 auto var(--space-4);
+  border-left: 3px solid var(--color-info);
+  max-width: 100%;
+}
+
+/* Lives here, not in a component, because `.text-muted` is defined NOWHERE
+   else in the codebase — it only ever existed inside the per-component
+   `.form-info` copies this global replaced. Without it the <small> falls back
+   to body colour and the UA `small` size. */
+.form-info .text-muted {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.form-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--color-border);
+  margin-top: var(--space-4);
+}
+
+@media (max-width: 768px) {
+  .form-container {
+    padding: 0.5rem;
+  }
+  .form-footer {
+    flex-direction: column;
+  }
+  .form-footer button {
+    width: 100%;
+    justify-content: center;
+  }
+  /* No .form-info override on purpose. It used to carry `margin: 0.5rem`,
+     which inset the banner 8px per side while .form-container above keeps
+     zero side margin — the banner rendered 16px narrower than the form it
+     introduces. See the alignment note on the base rule. */
+}
+
+/* ═══════════════════════════════════════════════
+   Responsive K-Data-Grid (shared lib styles, ViewEncapsulation.None)
+   Mobile UX: preserve sticky actions, keep the grid inside its own
+   horizontal scroll wrapper, add a pan affordance and roomier touch
+   targets on narrow screens. Desktop unchanged.
+   ═══════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  /* The toolbar already wraps; keep the search field on its own row on narrow
+     screens so export buttons don't push it off the visible area. */
+  k-data-grid .k-data-grid-toolbar {
+    gap: 8px;
+  }
+  k-data-grid .k-data-grid-filter {
+    max-width: 100% !important;
+    flex-basis: 100%;
+    flex-grow: 1;
+    width: 100%;
+  }
+  k-data-grid .k-data-grid-filter .mat-mdc-form-field,
+  k-data-grid .k-data-grid-filter .mat-mdc-text-field-wrapper {
+    width: 100% !important;
+  }
+  k-data-grid .k-data-grid-actions {
+    margin-left: auto;
+    gap: 4px;
+  }
+
+  /* Los botones de accion NO se redimensionan en movil: se quedan en los 48px
+     que trae Material.
+
+     Aca habia una regla que los bajaba a 40px, con un comentario que decia
+     darles "a roomier touch target on touch screens". Era falso al reves: 40 es
+     MENOR que el default de 48, asi que achicaba el blanco justo en las
+     pantallas tactiles angostas donde mas importa, y por debajo del minimo de
+     WCAG 2.5.5. Encima apuntaba a `td.mat-cell`, el nombre legacy de M1 que
+     Material 20 ya no emite (las celdas son `.mat-mdc-cell`), asi que es dudoso
+     que llegara a aplicar.
+
+     Si dos acciones vecinas se tocan por accidente en pantallas angostas, la
+     respuesta es mas separacion entre ellas o menos acciones visibles, no
+     blancos mas chicos. */
+}
+
+@media (max-width: 480px) {
+  /*
+    Responsive paginator (Angular Material 20, MDC) — mobile polish.
+    Default flex layout overflows on narrow screens: page-size select, range
+    label and the 4 nav buttons cram together and break out of line. We
+    re-compose it in two calm, hierarchical rows (desktop untouched):
+
+      row 1 → "Elementos por página" (quiet, left)
+      row 2 → a detached, elevated surface chip grouping range + nav buttons
+
+    The whole paginator is visually de-coupled from the table: it floats as
+    its own raised card below the grid, with its own background, hairline
+    border, corner radius and soft shadow, plus breathing room above. The nav
+    buttons are the focal point — large, primary-colored, hard target.
+    Everything else stays disciplined and reduced. Token-based spacing.
+  */
+
+  k-data-grid .mat-mdc-paginator-outer-container {
+    justify-content: stretch;
+  }
+
+  k-data-grid .mat-mdc-paginator-container {
+    align-items: stretch;
+    column-gap: 0;
+  }
+
+  /* Row 1: the items-per-page selector, quiet on the left. */
+  k-data-grid .mat-mdc-paginator-container
+    > .mat-mdc-paginator-page-size {
+    flex: 1 1 100%;
+    margin-right: 0;
+    justify-content: flex-start;
+  }
+
+  /* Tame the wrapped form-field so it reads as a compact chip, not a heavy
+     input that fights the list above. */
+  k-data-grid .mat-mdc-paginator-page-size .mat-mdc-form-field {
+    height: 40px;
+  }
+
+  /* Decouple the whole paginator from the table: its own raised surface with
+     corner radius, soft shadow and breathing room above, so it reads as a
+     separate floating strip below the grid, not a glued bar. No border on any
+     breakpoint — the background + shadow carry the separation. */
+  /* Two bugs lived in these four lines, both silent:
+
+     - `var(--surface-raised, #ffffff)` names a token that does not exist. The
+       real one is --color-surface-raised. So this fell through to the literal
+       fallback and painted the chip PURE WHITE -- including in dark mode, where
+       it floated as a white strip under a dark grid.
+     - `var(--space-2 0, 8px 0)` is not valid CSS: a custom-property name cannot
+       contain a space, so the whole declaration was dropped at parse time and
+       the padding never applied. */
+  k-data-grid .mat-mdc-paginator-container {
+    border-radius: var(--radius-lg);
+    border: none;
+    background: var(--color-surface-raised);
+    padding: var(--space-2) 0;
+    box-shadow: 0 2px 10px color-mix(in srgb, var(--color-primary) 8%, transparent);
+  }
+
+  k-data-grid .mat-mdc-paginator-range-actions {
+    flex: 1 1 100%;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+
+  /* The range is a fact, not a control: muted, close to the nav buttons. */
+  k-data-grid .mat-mdc-paginator-range-label {
+    margin: 0;
+    margin-right: var(--space-2);
+    white-space: nowrap;
+    color: var(--color-text-tertiary);
+  }
+
+  /* The nav buttons are the focal point: primary color, generous touch
+     target, a subtle filled circle on hover that makes them tappable. */
+  k-data-grid .mat-mdc-paginator-range-actions .mat-mdc-icon-button {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: var(--radius-md);
+  }
+
+  k-data-grid .mat-mdc-paginator-range-actions .mat-mdc-icon-button:hover {
+    background-color: color-mix(
+      in srgb,
+      var(--color-primary) 12%,
+      transparent
+    );
+  }
+
+  k-data-grid
+    .mat-mdc-paginator-range-actions
+    .mat-mdc-icon-button:disabled
+    .mat-mdc-paginator-icon {
+    opacity: 0.4;
+  }
+
+  /* The nav glyph: slightly smaller so the 4 buttons breathe together. */
+  k-data-grid .mat-mdc-paginator-range-actions .mat-mdc-paginator-icon {
+    width: 24px;
+    color: var(--color-text-secondary);
+  }
+}
+
+/*
+  At 320px the four 44px nav buttons alone claim 176px of the ~224px the card
+  leaves, so the range label had nowhere to go: `flex-wrap: nowrap` pushed it out
+  of the box and it rendered clipped to "de 10" (dark: just "10"). That is the
+  one fact a paginator exists to state -- which records you are looking at -- so
+  it cannot be the thing that gets squeezed.
+
+  Below 360px it takes its own line above the buttons. Three calm rows beat two
+  rows with a truncated one. 360px and up already fits on two.
+*/
+@media (max-width: 359.98px) {
+  k-data-grid .mat-mdc-paginator-range-actions {
+    flex-wrap: wrap;
+    row-gap: var(--space-1);
+  }
+
+  k-data-grid .mat-mdc-paginator-range-label {
+    flex: 1 1 100%;
+    margin: 0;
+    text-align: center;
+  }
+
+  /* "Elementos por página:" cannot share a line with its select at this width,
+     so it wrapped to two lines while the select stayed pinned top-right --
+     a control visually detached from the label that names it. Let the row wrap
+     properly instead: label on its own line, select directly under it, both
+     left-aligned. */
+  k-data-grid .mat-mdc-paginator-page-size {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    row-gap: var(--space-1);
+  }
+
+  k-data-grid .mat-mdc-paginator-page-size-label {
+    flex: 1 1 100%;
+  }
+}
+
+/*
+  Pinned paginator (all breakpoints): the `<mat-paginator>` lives INSIDE the
+  scrollable `.k-data-grid-table-container` (overflow-x:auto), as a sibling of a
+  table that is wider than the viewport. Scrolling the columns therefore pans the
+  bar sideways with them (verified: scrollLeft 400 carried it off-screen).
+
+  `position: sticky; left: 0` is the tool for exactly this: it pins the bar to
+  the scrollport's visible left edge while leaving it in normal flow. `width:
+  100%` resolves against the container's padding box — the VISIBLE width, not the
+  table's scroll width — so the bar spans what the user sees (measured: 511px at
+  a 511px clientWidth, vs. 527px before).
+
+  This replaces an earlier `position: absolute` + `padding-bottom: 112px` anchor.
+  That worked, but taking the bar out of flow collapsed the `mat-paginator` host
+  to height 0 and required reserving the bar's height by hand — a magic number
+  that silently breaks when the bar wraps to two rows. Measured after this change:
+  host height 0 -> 72 at 900px and 0 -> 84 at 375px (the bar wraps there, which is
+  exactly the case the fixed 112px could not track), wrapper padding-bottom
+  112px -> 0, dead gap 32px -> 0, and panning still moves the bar by 0px with a
+  real scrollLeft of 197px and 429px respectively.
+
+  Only `left` is sticky, not `bottom`: the container has no vertical scroll (no
+  max-height), so a vertical anchor would be inert today and would need an opaque
+  background to avoid rows showing through if it ever activated.
+*/
+/*
+  UNA SOLA SUPERFICIE.
+
+  The consuming screens wrap the grid in `.card` -- background, radius 12,
+  padding 16, shadow -- and the library's own `.k-data-grid-wrapper` paints the
+  exact same thing again (k-data-grid.css:1-10: `background:#fff`,
+  `border-radius:12px`, `box-shadow`, `padding:16px`, `margin-bottom:24px`).
+
+  Two identical nested boxes cost three things at once: 32px of accumulated
+  padding before any content, two stacked shadows on a resting card (if
+  everything is elevated, nothing is), and a 12px radius nested inside a 12px
+  radius with 16px of padding between them -- the inner corners should tend to
+  0-4, never match the parent. In dark mode it was worse: the wrapper also drew
+  a border, so the inner box became plainly visible.
+
+  The card is the surface. The wrapper is structure only. Separation inside the
+  card comes from space, not from a second background or another line.
+
+  `position: relative` stays -- the sticky actions column positions against it.
+*/
+k-data-grid .k-data-grid-wrapper {
+  position: relative;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  margin-bottom: 0;
+}
+
+/*
+  GRID: SUPERFICIES Y TEXTO.
+
+  Theme-agnostic on purpose. Every value comes from the semantic --color-* layer,
+  which .dark-theme already redefines, so there is nothing a second dark copy of
+  these rules would say differently -- which is why the ~100-line .dark-theme
+  block that used to sit near the top of this file could be deleted outright
+  instead of retargeted.
+
+  The card is the only surface (see UNA SOLA SUPERFICIE above), so the table and
+  its rows and cells are transparent and let it through. Material's own theme
+  paints .mat-mdc-table with the stock surface of the active theme -- measured
+  #424242 in dark against the card's #2a2a2a, which is what made the table look
+  like a lighter rectangle floating on the card. These selectors carry one more
+  class than Material's, so they win without !important.
+*/
+k-data-grid .mat-mdc-table,
+k-data-grid .mat-mdc-header-row,
+k-data-grid .mat-mdc-row,
+k-data-grid .mat-mdc-header-cell:not(.mat-column-actions),
+k-data-grid .mat-mdc-cell:not(.mat-column-actions) {
+  background-color: transparent;
+}
+
+/* Column labels are chrome; the rows are the content. Secondary colour so the
+   data reads first. */
+k-data-grid .mat-mdc-header-cell {
+  color: var(--color-text-secondary);
+  border-bottom-color: var(--color-border);
+}
+
+k-data-grid .mat-mdc-cell {
+  color: var(--color-text);
+  border-bottom-color: var(--color-divider);
+}
+
+/* Separation on hover comes from a surface change, not a border. */
+k-data-grid .mat-mdc-row:hover {
+  background-color: var(--color-surface-hover);
+}
+
+/*
+  The one cell that MUST keep a surface: the sticky actions column would let the
+  rows scroll visibly underneath it otherwise. It has to be the same surface as
+  the card, or it reads as a stripe in a different colour.
+
+  !important because the library hardcodes `background: #fff` (and `#2a2a2a`
+  under .dark-theme) at a higher specificity, and /fines pulls that stylesheet in
+  globally via ViewEncapsulation.None -- so it lands on every grid once that
+  screen has been visited.
+*/
+k-data-grid .mat-mdc-header-cell.mat-column-actions,
+k-data-grid .mat-mdc-cell.mat-column-actions {
+  background-color: var(--color-surface) !important;
+}
+
+/* The paginator sits on the card as well. */
+k-data-grid .mat-mdc-paginator {
+  background-color: transparent;
+  color: var(--color-text-secondary);
+}
+
+/*
+  TOOLBAR: el buscador deja de gritar.
+
+  The library sizes the search field at `max-width: 60%` (k-data-grid.css:21) --
+  a proportion, not a measure. At 1920 that is a ~1000px input to type "juan"
+  into, and it becomes the heaviest object on a screen whose subject is the
+  table. A search box has a natural size: about 28rem is past any query anyone
+  types here, and it stops growing after that. Below 768px an existing rule
+  already takes it to 100%, which is right on a phone.
+
+  !important is load-bearing here, not laziness: the published package ships with
+  emulated encapsulation, so its own `.k-data-grid-filter { max-width: 60% }`
+  carries a content attribute and weighs (0,2,0) against this rule's (0,1,1) --
+  measured 621px at 1440 before the flag went on. The `max-width: 100%
+  !important` rule in the mobile block below exists for the same reason.
+*/
+k-data-grid .k-data-grid-filter {
+  max-width: min(28rem, 100%) !important;
+  flex: 0 1 min(28rem, 100%) !important;
+}
+
+/* Its fill was Material's stock surface (#424242 in dark), a slab that competed
+   with the rows. A subtle tint of the card reads as an input without shouting. */
+k-data-grid .k-data-grid-filter .mat-mdc-text-field-wrapper {
+  background-color: var(--color-surface-hover);
+}
+
+/*
+  Export is a secondary action, and there are two of them on every grid. Painted
+  `color="primary"` in the library template they carry the same accent as the
+  focused search field: three accents competing in one 48px-tall strip. Muted at
+  rest, primary on hover -- discoverable, not loud.
+*/
+k-data-grid .k-data-grid-actions .mat-mdc-icon-button {
+  color: var(--color-text-tertiary);
+}
+
+k-data-grid .k-data-grid-actions .mat-mdc-icon-button:hover {
+  color: var(--color-primary);
+}
+
+/*
+  Figures line up. The grid prints every cell as text, so money and quantities
+  arrive as ordinary strings; tabular figures give the digits a fixed advance so
+  a column of amounts can be compared down the page instead of read one by one.
+  Harmless on the alphabetic columns -- it only changes digit glyph widths.
+*/
+k-data-grid .mat-mdc-cell {
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+  The "Acciones" column is sortable, which is meaningless: every row holds the
+  same three buttons. The library puts mat-sort-header on EVERY column
+  (k-data-grid.html:36), so the arrow appears there too and promises an order
+  that does not exist. Hidden here; removing the directive itself needs a
+  library release.
+*/
+k-data-grid th.mat-column-actions .mat-sort-header-arrow {
+  display: none;
+}
+
+k-data-grid th.mat-column-actions .mat-sort-header-container {
+  cursor: default;
+}
+
+/*
+  ACCIONES: bajarles el peso, no quitarles el significado.
+
+  Each row carries three icon buttons painted primary / accent / warn, and the
+  actions column is the FIRST one, so ten rows stack thirty saturated glyphs down
+  the left edge -- exactly where the eye starts reading. The loudest thing on a
+  screen whose subject is people and amounts ends up being the delete icon,
+  repeated ten times. Three accents at full strength, competing.
+
+  At rest they go quiet; on hover and on keyboard focus they take their semantic
+  colour back. The meaning does not depend on colour either way -- a trash can is
+  a trash can -- so nothing is lost for colour-blind users or in the greyscale
+  test; what is lost is the shouting.
+
+  Destructive stays destructive: .mat-warn turns danger on hover, not primary, so
+  the one action you cannot undo still announces itself the moment you aim at it.
+*/
+/*
+  NOTA: la columna de acciones NO se parchea desde aqui.
+
+  Unificar la fuente de la libreria (ver el `paths` de tsconfig.json) activo la
+  columna de acciones anclada, que el paquete publicado 0.0.14 no traia. Venia
+  con un ancho fijo de 132px que recortaba los botones; el arreglo esta en
+  `projects/kairos-ui/src/lib/k-data-grid/k-data-grid.css`, donde la columna
+  ahora se dimensiona segun su contenido.
+
+  Se intento arreglarlo desde esta hoja primero y fue un error por dos motivos.
+  Uno de especificidad: las reglas de la libreria pesan
+  `.k-data-grid-table td.mat-mdc-cell.mat-column-actions` (tres clases) y todo
+  intento con menos simplemente no aplicaba -- medido, el `position` computado
+  seguia en `sticky` mientras yo creia estar apagandolo. Y otro de fondo: el
+  sintoma era el ancho fijo, no el anclado, asi que atacar `position`,
+  `white-space` o `min-width` desde la app solo empeoraba las cosas (llevo el
+  gate de 14 a 174 y despues a 193 regresiones).
+
+  Regla que queda: si el grid se ve mal, el arreglo va en la libreria. Un
+  override desde la app solo tapa el sintoma y pelea una guerra de
+  especificidad que no se puede ganar de forma estable.
+*/
+
+/*
+  LOS BOTONES DE ACCION SE QUEDAN EN LOS 48px DE MATERIAL.
+
+  Hubo aca una regla que los bajaba a 40px en todos los anchos, para recuperar el
+  ancho que la columna de acciones anclada le sumaba a cada tabla (184px para tres
+  acciones, 340px para las seis de /cards). Era un mal canje y se revierte:
+
+  1. 48x48 es el minimo de area tactil de Material y de WCAG 2.5.5 (Target Size).
+     Cambiar accesibilidad por ancho de tabla no es una decision que se tome de
+     costado dentro de un ajuste de layout.
+  2. No funcionaba ni siquiera en sus propios terminos. Material dibuja adentro
+     del boton un `.mat-mdc-button-touch-target` de 48x48 absoluto y centrado;
+     encogiendo la caja visible a 40px el overlay se desborda, y la telemetria lo
+     registra como contenido recortado en cada fila de cada grid.
+
+  Si la columna de acciones queda demasiado ancha, la respuesta es reducir la
+  CANTIDAD de acciones visibles (menu de desbordamiento) o dimensionarla mejor,
+  no achicar el blanco que tiene que tocar alguien con el dedo en un telefono.
+*/
+
+k-data-grid td.mat-column-actions .mat-mdc-icon-button {
+  color: var(--color-text-tertiary);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+k-data-grid td.mat-column-actions .mat-mdc-icon-button .mat-icon,
+k-data-grid td.mat-column-actions .mat-mdc-icon-button .material-icons {
+  color: inherit;
+}
+
+k-data-grid td.mat-column-actions .mat-mdc-icon-button:hover,
+k-data-grid td.mat-column-actions .mat-mdc-icon-button:focus-visible {
+  color: var(--color-primary);
+}
+
+k-data-grid td.mat-column-actions .mat-mdc-icon-button.mat-warn:hover,
+k-data-grid td.mat-column-actions .mat-mdc-icon-button.mat-warn:focus-visible {
+  color: var(--color-danger);
+}
+
+k-data-grid .k-data-grid-table-container > mat-paginator {
+  position: sticky;
+  left: 0;
+  display: block;
+  width: 100%;
+}
+
+/*
+  Same pinning is applied in qr-list.component.ts for `.table-wrapper >
+  mat-paginator`: that screen builds its own Material table instead of using the
+  shared grid, so this selector does not reach it. Kept in the component because
+  `.table-wrapper` is its own class. If a third hand-rolled table ever appears it
+  will need the same treatment — which is one more reason the migration tracked in
+  audit/WORK_QUEUE.md is worth doing once the library supports custom cells.
+*/
+
+k-data-grid .mat-mdc-paginator-outer-container {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+
+/*
+  The 1px grey rule the user reported "on the items-per-page select".
+
+  Material draws `border-bottom: 1px solid rgba(0,0,0,0.12)` on every table cell
+  (`--mat-table-row-item-outline-color`). On the LAST row that border separates
+  nothing from nothing — it just hangs there, and since the paginator sits
+  directly beneath it with a transparent background, it reads as a grey line
+  crossing the paginator. Measured on the live page: a run of rgb(224,224,224)
+  (= rgba(0,0,0,0.12) over white) at the table's bottom edge, one CSS pixel tall.
+
+  Between rows the rule earns its place (dense data table — a border is the right
+  separator there), so only the trailing one goes. When the table has no rows at
+  all the header's own bottom border is the one left hanging, so drop that too.
+
+  Scoped to `mat-mdc-table` rather than to `k-data-grid`: /qr-codes builds its own
+  Material table instead of using the shared grid, and has the same trailing rule.
+*/
+table.mat-mdc-table tbody tr:last-child td.mat-mdc-cell {
+  border-bottom: none;
+}
+
+/*
+  `:not(:has(tbody tr))` — not `:has(tbody:not(:has(tr)))`. A `:has()` may not be
+  nested inside another `:has()`; that form is an invalid selector and browsers
+  drop the whole rule silently (verified: `CSS.supports('selector(table:has(tbody:
+  not(:has(tr))))')` is false, while the `:not(:has())` form is true). `:empty`
+  would also match today, but only because Angular leaves comment anchors rather
+  than whitespace in the tbody — this form does not depend on that.
+*/
+table.mat-mdc-table:not(:has(tbody tr)) th.mat-mdc-header-cell {
+  border-bottom: none;
+}
+
+/*
+  `mat-paginator` sets `background-color: var(--mat-paginator-container-background
+  -color, var(--mat-sys-surface))` on its HOST, which paints a grey band the full
+  width under the bar. Dropped to transparent so the bar floats on the card behind
+  it instead. Scoped to `min-width: 481px` so the deliberate raised-card layout in
+  the `@media (max-width: 480px)` block above keeps its own surface.
+
+  (An earlier version of this comment also blamed this band for the grey line the
+  user reported "under the touch-target". That was wrong — the line was a scrollbar
+  inside the select; see the `overflow: hidden` note at the end of this file. The
+  band is real and worth removing on its own, but it was never the reported line.)
+
+  Not scoped to `k-data-grid`: /qr-codes uses `<mat-paginator>` directly, so every
+  grid-scoped rule missed it and it rendered with a white host, a visible outlined
+  select, 48px buttons and a 16px label while every other list had 40px/13px. The
+  cosmetic rules therefore target the paginator itself; only the sticky pinning
+  below stays grid-scoped, because it depends on that grid's scrollport.
+*/
+@media (min-width: 481px) {
+  .mat-mdc-paginator,
+  .mat-mdc-paginator-container {
+    background: transparent !important;
+  }
+
+  .mat-mdc-paginator .mat-mdc-form-field-flex {
+    height: 32px;
+    align-items: center;
+  }
+
+  /*
+    Compacting the flex to 32px above leaves its content at its natural 39px, so
+    it overflows by 7px. Clipping alone hides that (see the `overflow: hidden`
+    note at the end of this file), but the honest fix is for the content to
+    actually fit: Material's infix carries vertical padding and a min-height sized
+    for a full-height field, neither of which a 32px paginator chip needs.
+
+    The `mat-paginator` element is in the selector on purpose. Material's own
+    `.mat-mdc-text-field-wrapper .mat-mdc-form-field-infix` padding rule has the
+    same (0,2,0) specificity and is declared later, so a two-class selector loses
+    the tie: measured `min-height: 0px` applied but `padding: 8px` did not.
+  */
+  mat-paginator.mat-mdc-paginator .mat-mdc-form-field-infix {
+    padding-top: 0;
+    padding-bottom: 0;
+    min-height: 0;
+  }
+}
+
+/*
+  Visible line on the items-per-page select. `.mdc-notched-outline` is the
+  bordered "outline" box wrapping the select; its left and right edges read as a
+  stray vertical hairline. Confirmed load-bearing by reverting it in the live page
+  and re-measuring: the outline returns to 84x46 and a run of rgb(207,207,207)
+  reappears exactly at the select's left edge.
+
+  Applies at EVERY breakpoint, not just >= 481px. Scoped to min-width: 481px the
+  box stayed visible below 480px, where it rendered as a heavy outlined chip
+  around "10" — the same defect, just narrower. Hiding it is purely cosmetic; the
+  select and its arrow keep their hit area. Still scoped to the paginator's own
+  select so ordinary `mat-form-field`s keep their outline, and theme-agnostic
+  since it removes the box rather than recolouring it.
+*/
+.mat-mdc-paginator-page-size-select .mdc-notched-outline,
+.mat-mdc-paginator-page-size-select .mat-mdc-paginator-touch-target {
+  display: none;
+}
+
+/*
+  Paginator visual polish (>= 481px only; the `max-width: 480px` block above
+  composes its own deliberate two-row layout and is left untouched).
+
+  Hierarchy: this row is chrome, not content. The label and the range are facts,
+  so they are muted and small; the nav buttons are the only actions here, so they
+  get the touch target and the hover affordance. Separation from the table comes
+  from space, not from another border — the table already carries all the borders
+  this view can afford.
+*/
+@media (min-width: 481px) {
+  .mat-mdc-paginator-container {
+    padding: var(--space-2) var(--space-1);
+  }
+
+  .mat-mdc-paginator-page-size-label,
+  .mat-mdc-paginator-range-label {
+    font-size: 0.8125rem;
+    color: var(--color-text-secondary);
+  }
+
+  /* The range digits change on every page turn; tabular figures keep the nav
+     buttons from shifting sideways as the numbers grow. */
+  .mat-mdc-paginator-range-label {
+    font-variant-numeric: tabular-nums;
+    margin: 0 var(--space-4) 0 var(--space-2);
+  }
+
+  .mat-mdc-paginator-page-size-select .mat-mdc-select-value-text {
+    font-size: 0.8125rem;
+    color: var(--color-text);
+  }
+
+  .mat-mdc-paginator-range-actions .mat-mdc-icon-button {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: var(--radius-md);
+    transition: background-color 150ms ease-out;
+  }
+
+  .mat-mdc-paginator-range-actions .mat-mdc-icon-button:not(:disabled):hover {
+    background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  }
+
+  .mat-mdc-paginator-range-actions
+    .mat-mdc-icon-button:not(:disabled)
+    .mat-mdc-paginator-icon {
+    fill: var(--color-text-secondary);
+  }
+
+  .mat-mdc-paginator-range-actions .mat-mdc-icon-button:disabled {
+    opacity: 0.38;
+  }
+
+  /* The project defines no focus-visible style anywhere. These controls are
+     keyboard-reachable, so the focus ring is not optional. */
+  .mat-mdc-paginator :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+/*
+  Paginator select + sort-header micro-overflow (all breakpoints): Material's
+  `.mat-mdc-form-field-flex`, `.mat-mdc-form-field-infix`, `.mat-mdc-select`
+  and `.mat-mdc-select-trigger` (the "items per page" chip) plus the
+  `.mat-sort-header-container` carry ~1-2px of internal content that pokes past
+  their own box when a grid column is at a fixed width. Harmless visually but
+  it trips the `scrollWidth > clientWidth + 1` check in the responsive audit.
+
+  Fix without touching node_modules: let those flex boxes shrink instead of
+  growing with their content, so the chip and the sortable header text can fit
+  their container exactly. No visual change — these are layout affordances, not
+  reskinning.
+*/
+k-data-grid .mat-mdc-form-field-flex,
+k-data-grid .mat-mdc-form-field-infix,
+k-data-grid .mat-mdc-select,
+k-data-grid .mat-mdc-select-trigger,
+k-data-grid .mat-sort-header,
+k-data-grid .mat-sort-header-container {
+  max-width: 100%;
+  min-width: 0;
+}
+
+/*
+  Plain form `mat-select` micro-overflow (all breakpoints): ordinary form selects
+  (e.g. properties "Estado", asset/plan "Estado") keep `scrollWidth >
+  clientWidth` because the float label's nowrap min-content does not shrink, which
+  trips the responsive audit's clipped detection. Width caps stop a shrink from
+  expanding; the clip does the rest.
+
+  `overflow: hidden` — NOT `overflow-x: hidden`, which is what this block used to
+  say, described as "visually a no-op". It was not a no-op, and it is the origin of
+  the grey line the user reported inside the items-per-page select:
+
+    when one axis is `hidden` and the other is `visible`, CSS requires the
+    `visible` one to compute to `auto`
+
+  so `overflow-x: hidden` silently turned every form-field internal into a
+  vertically scrollable container. In the paginator that combined with the
+  `height: 32px` above (natural content 39px) to overflow by 7px, and a scrollable
+  box with overflowing content paints a scrollbar — a thin grey vertical line
+  inside the select. Measured before this change: `overflow: hidden/auto`,
+  client 52x32 vs scroll 52x39.
+
+  It survived every automated check because headless Chromium uses overlay
+  scrollbars and does not paint them (measured scrollbar gutter: 0px), while
+  Windows Chrome does. Hiding BOTH axes clips exactly as intended and can never
+  produce a scrollbar. The user found this by looking at the real browser.
+
+  Note this selector was never scoped away from `k-data-grid`, despite the old
+  comment claiming so: the paginator's page-size select IS a `mat-form-field`.
+*/
+mat-form-field .mat-mdc-form-field-flex,
+mat-form-field .mat-mdc-form-field-infix,
+mat-form-field .mat-mdc-select,
+mat-form-field .mat-mdc-select-trigger {
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/*
+  ETIQUETA DE CAMPO: CONTRASTE AA.
+
+  Material M2 pinta la etiqueta flotante con `rgba(0, 0, 0, 0.54)`. Compuesta
+  sobre el relleno del campo (`#f0f0f5`) eso da `#6e6e71`, y medido con axe
+  queda en 4.47:1 contra los 4.5:1 que pide WCAG 1.4.3 AA. Falla por 0.03, que
+  es exactamente el tipo de diferencia que nadie detecta a ojo y que ningun
+  rediseno arregla por accidente.
+
+  Se usa el token semantico en vez de un literal para que el modo oscuro se
+  resuelva solo: `--color-text-secondary` mapea a #454550 en claro (8.33:1
+  sobre ese relleno) y a #e0e0e0 en oscuro.
+
+  El `:not(.mat-focused)` es deliberado: con el foco puesto Material tine la
+  etiqueta con el color primario, y esa es la senal de foco. Pisarla dejaria el
+  campo activo indistinguible del resto.
+*/
+/*
+  La clase va REPETIDA a proposito. La regla equivalente de Material,
+  `.mdc-text-field--filled:not(.mdc-text-field--disabled) .mdc-floating-label`,
+  pesa (0,3,0) — exactamente lo mismo que pesaba esta antes, y en un empate
+  gana la que se declara despues. Angular inyecta los estilos de componente con
+  appendChild sobre el <head>, o sea DESPUES de esta hoja global, asi que
+  Material ganaba siempre y la etiqueta seguia en rgba(0,0,0,.54): los 4.47:1
+  que este bloque dice corregir nunca se corrigieron. Repetir la clase sube a
+  (0,4,0) y desempata.
+
+  No se toca el estado de error: la regla de Material para el label invalido
+  pesa (0,4,0) y se declara despues, asi que sigue ganando ella. Ese rojo es la
+  señal de validacion y tiene que sobrevivir.
+*/
+.mat-mdc-form-field.mat-mdc-form-field:not(.mat-focused) .mdc-floating-label {
+  color: var(--color-text-secondary);
+}
+
+/*
+  BOTONES SIN RELLENO EN MODO OSCURO.
+
+  Un boton plano u outlined escribe con el color primario sobre el fondo de la
+  pagina. Con el primario de marca (#431fc7) eso da 2.06:1 sobre #0f0f0f, muy
+  por debajo del 4.5:1 de WCAG AA -- medido con axe sobre `.mdc-button__label`.
+
+  Se corrige SOLO la variable de etiqueta. El intento anterior fue cambiar el
+  tono de la paleta del tema oscuro, y eso repintaba tambien el relleno de los
+  botones solidos y su color de texto asociado, dejandolos en 4.11:1: peor que
+  el problema que resolvia, y encima un cambio de identidad en todos los CTAs.
+
+  --kairos-primary-on-dark mide 7.54:1 sobre el fondo de pagina y 5.65:1 sobre
+  la superficie de tarjeta.
+
+  El selector repite el de Material a proposito. Un `.dark-theme` a secas pesa
+  (0,1,0) y Material declara estas variables en
+  `.dark-theme .mat-mdc-outlined-button.mat-primary`, que pesa (0,3,0): el
+  override perdia y el boton seguia en #431fc7. Medido con axe sobre el boton
+  "Exportar" de /account-statement en modo oscuro, 2.06:1. Igualar la
+  especificidad y declararlo despues en esta misma hoja desempata.
+*/
+.dark-theme .mat-mdc-button.mat-primary,
+.dark-theme .mat-mdc-outlined-button.mat-primary,
+.dark-theme .mat-mdc-icon-button.mat-primary {
+  --mat-button-text-label-text-color: var(--kairos-primary-on-dark);
+  --mat-button-outlined-label-text-color: var(--kairos-primary-on-dark);
+  --mat-button-text-state-layer-color: var(--kairos-primary-on-dark);
+  --mat-icon-button-icon-color: var(--kairos-primary-on-dark);
+}
+
+/*
+  THE UNREAD-COUNT BADGE ON THE NOTIFICATIONS BELL.
+
+  WHERE THE COLOUR CAME FROM. Not from this design system: nothing in src/ ever
+  themed the badge. `matBadgeColor="warn"` (header.component.ts:80) resolves
+  against $kairos-warn, and that palette is Angular Material's STOCK red --
+  `mat.m2-define-palette(mat.$m2-red-palette)` at line 299 of this file, with no
+  tone argument, so it lands on red 500 and drags that tone's `contrast:` entry
+  with it. `mat.all-component-themes` then emits, verbatim:
+
+      .mat-badge-warn { --mat-badge-background-color: #f44336;
+                        --mat-badge-text-color: white }
+
+  TWICE -- once at the root and once more inside `.dark-theme` -- with the SAME
+  values, because the palette is shared by both themes and its 500 tone does not
+  move. So the badge was Material's default in both themes, and the app's own
+  --kairos-danger was never involved.
+
+  WHAT IT MEASURED. Painted pixels, sampled from the framebuffer inside the disc
+  (18x18, inset 3px so the bar behind it cannot vote), as RESIDENT -- the only
+  seeded account with unread notifications:
+
+      #ffffff on #f44336 = 3.68:1   light AND dark, 10px/600, needs 4.5
+
+  Painted equals nominal here, which is worth saying rather than assuming: the
+  disc is a flat opaque fill with no overlay, so there is no compositing gap of
+  the kind that turned a nominal 4.92:1 into a painted 4.48:1 elsewhere in this
+  bar. axe filed it under `incomplete` with messageKey `shortTextContent` -- the
+  content "2" is too short for axe to be sure it is text -- but it computed the
+  ratio perfectly well, and that signature blocks by design (see
+  ACCEPTED_UNKNOWNS in e2e/support/a11y.ts). It was failing /account-statement
+  and /reservas as resident, in both themes.
+
+  At 10px (7.5pt, weight 600) the threshold is 4.5:1 flat. The 3:1 relaxation
+  needs 24px, or 18.66px at weight 700; there is no relaxation available here.
+
+  THE VALUE. --kairos-danger is this app's danger red and measures 5.62:1 under
+  white -- the same white the bar already paints every other glyph with. No new
+  colour was invented.
+
+  WHY NOT var(--color-danger), WHICH IS WHAT IT LOOKS LIKE IT SHOULD BE.
+  Because that alias FLIPS: `.dark-theme` remaps it to --kairos-danger-on-dark
+  (#ff8a80), a red lightened to be readable AS TEXT on a dark surface. As a FILL
+  under white text it measures 2.28:1 -- worse than the defect being fixed. This
+  is the same trap documented at length in the `.dark-theme` block above: those
+  four state colours are foreground values in dark, and the badge is the one
+  place in the header that needs a danger FILL.
+
+  WHY ONE VALUE FOR BOTH THEMES, WHICH IS THE PART TO CHECK RATHER THAN ASSUME.
+  The badge's ground does not flip. Measured from the header framebuffer
+  (e2e/_header-contrast-*.json): the bar is #431fc7 flat in light, and in dark it
+  is a purple gradient running #2e1488 -> #421fc4, because `.dark-theme .header`
+  paints `linear-gradient(...) !important`. Saturated purple in BOTH themes. A
+  token that flipped here would be tracking a surface that never changed --
+  exactly the reasoning behind `--color-text-on-primary` in
+  header.component.ts:252, which is deliberately not redeclared under
+  `.dark-theme` either.
+
+  #ffffff is a literal for the same reason it is one there: the role token this
+  needs is "foreground on a coloured FILL", and the design system does not have
+  one. --color-text-inverse is the wrong token (it flips to gray-900 in dark, the
+  defect fixed in this same bar today) and --color-text-on-primary is scoped to
+  `.header`, so it does not resolve from this stylesheet and names the wrong
+  fill. The pair worth promoting to :root is a danger fill plus its foreground;
+  until then the literal is declared here, measured, next to the fill it pairs
+  with.
+
+  WHY NOT REPAINT $kairos-warn INSTEAD, which would look like the real root.
+  Because `warn` is not only this badge: it drives every `.mat-warn` control,
+  and Material's warn palette is also what writes form-field error text. On the
+  dark card surface that text would go from #f44336 (3.90:1 on #2a2a2a) to
+  #c62828 (2.55:1) -- both under AA, but the change moves it FURTHER under while
+  repainting every destructive affordance in the app. Same shape of mistake as
+  the dark-theme palette-tone attempt described above: a wider blast radius than
+  the defect, in the wrong direction.
+
+  THE SELECTOR IS DOUBLED ON PURPOSE, for the reason spelled out in the block
+  above: Material declares these variables at `.dark-theme .mat-badge-warn`
+  (0,2,0), so a bare `.mat-badge-warn` (0,1,0) would fix light and leave dark on
+  #f44336 -- half a fix that measures green in the theme nobody re-checks.
+
+  AFTER, painted, same probe: #ffffff on #c62828 = 5.62:1 in light AND dark,
+  with the badge asserted present, visible and carrying a numeric count -- a
+  badge that stopped rendering would turn this gate green for the wrong reason.
+
+  KNOWN LIMIT, measured and deliberately not addressed here. This fixes the
+  COUNT (WCAG 1.4.3). The disc itself against the bar behind it is a separate
+  relationship, and it was already under the 3:1 of 1.4.11 before this change.
+  Measured against the bar pixel sampled directly above the badge:
+
+      light  bar #431fc7   #f44336 2.52:1  ->  #c62828 1.65:1
+      dark   bar #3e1cb8   #f44336 2.76:1  ->  #c62828 1.81:1
+
+  So the disc gets harder to pick out, from one failing number to a worse
+  failing number. Saying that plainly rather than only reporting the number that
+  improved. Closing it means either a lighter disc with a dark numeral (#ff8a80
+  under --kairos-gray-900: 7.57:1 for the count, 4.07:1 for the disc -- passes
+  both, and it is the same light-fill/dark-text shape `.filter-btn.active`
+  already uses in dark) or a ring around the disc in the white the bar already
+  paints with. Both are decisions about the app's alert affordance, not contrast
+  arithmetic, so they are reported rather than smuggled in here.
+*/
+.mat-badge-warn,
+.dark-theme .mat-badge-warn {
+  --mat-badge-background-color: var(--kairos-danger);
+  --mat-badge-text-color: #ffffff;
+}
+
+.profile-menu.mat-mdc-menu-panel {
+  max-width: none !important;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.profile-menu .mat-mdc-menu-content {
+  padding: 0 !important;
+}
+

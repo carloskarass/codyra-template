@@ -1,0 +1,159 @@
+<div class="k-data-grid-wrapper">
+  <div class="k-data-grid-toolbar">
+    <mat-form-field class="k-data-grid-filter">
+      <mat-label>Buscar</mat-label>
+      <input matInput (keyup)="applyFilter($event)" placeholder="Buscar..." />
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+    <div class="k-data-grid-actions">
+      <!-- Botones de exportar (placeholder) -->
+      <button
+        mat-icon-button
+        color="primary"
+        aria-label="Exportar Excel"
+        (click)="exportToExcel()"
+      >
+        <mat-icon>grid_on</mat-icon>
+      </button>
+      <button
+        mat-icon-button
+        color="primary"
+        aria-label="Exportar PDF"
+        (click)="exportToPDF()"
+      >
+        <mat-icon>picture_as_pdf</mat-icon>
+      </button>
+    </div>
+  </div>
+  <div class="k-data-grid-table-container">
+    <table
+      mat-table
+      [dataSource]="dataSource"
+      matSort
+      class="k-data-grid-table"
+    >
+      <!--
+        La columna de acciones se ancla SOLO fuera del modo compacto (>=700px).
+        Por debajo se desplaza con la tabla: anclada se comia hasta 184px de los
+        240px visibles a 320px, de forma permanente.
+      -->
+      <ng-container
+        *ngFor="let col of columns"
+        [matColumnDef]="col.field"
+        [sticky]="col.field === 'actions' && !compact()"
+      >
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          <div cdkDrag cdkDragLockAxis="x">{{ col.label }}</div>
+        </th>
+        <td mat-cell *matCellDef="let row">
+          <ng-container *ngIf="col.field !== 'actions'; else actionsCell">
+            <!--
+              A custom renderer wins when the consumer declared one for this
+              column (see KCellDef); otherwise the cell keeps printing the raw
+              value, which is what every existing grid relies on.
+            -->
+            <ng-container
+              *ngIf="cellTemplate(col.field) as tpl; else plainCell"
+              [ngTemplateOutlet]="tpl"
+              [ngTemplateOutletContext]="cellContext(row, col.field)"
+            ></ng-container>
+            <ng-template #plainCell>{{ row[col.field] }}</ng-template>
+          </ng-container>
+          <ng-template #actionsCell>
+            <span class="k-actions-wrapper">
+              <!--
+                `$event.stopPropagation()` es necesario: cuando el consumidor
+                enciende `rowClickable`, un click en un boton de accion tambien
+                burbujearia a la fila y disparia su navegacion ademas de la
+                accion.
+              -->
+              <ng-container *ngFor="let act of inlineActions()">
+                <!--
+                  `aria-label` ademas del tooltip, no en su lugar. Material
+                  mapea matTooltip a `aria-describedby`, que es la DESCRIPCION,
+                  no el NOMBRE del control: un lector de pantalla anuncia
+                  "boton" y nada mas. Medido con axe: 99 nodos violando
+                  `button-name` (critical) en seis pantallas.
+                -->
+                <button
+                  mat-icon-button
+                  [color]="act.color || 'primary'"
+                  [matTooltip]="act.label || act.name"
+                  [attr.aria-label]="act.label || act.name"
+                  (click)="$event.stopPropagation(); onAction(act.name, row)"
+                >
+                  <mat-icon *ngIf="act.icon">{{ act.icon }}</mat-icon>
+                  <span *ngIf="!act.icon">{{ act.label || act.name }}</span>
+                </button>
+              </ng-container>
+
+              <!--
+                Resto de acciones en modo compacto. Cada fila instancia su
+                propio menu porque esto vive dentro de la plantilla de celda.
+                En el menu las acciones muestran su ETIQUETA, no solo el icono:
+                un icono suelto no dice que hace hasta que lo tocas.
+              -->
+              <ng-container *ngIf="overflowActions().length as overflowCount">
+                <button
+                  mat-icon-button
+                  class="k-actions-more"
+                  [matMenuTriggerFor]="moreMenu"
+                  [attr.aria-label]="'Más acciones (' + overflowCount + ')'"
+                  matTooltip="Más acciones"
+                  (click)="$event.stopPropagation()"
+                >
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+                <mat-menu #moreMenu="matMenu">
+                  <button
+                    mat-menu-item
+                    *ngFor="let act of overflowActions()"
+                    (click)="onAction(act.name, row)"
+                  >
+                    <mat-icon *ngIf="act.icon">{{ act.icon }}</mat-icon>
+                    <span>{{ act.label || act.name }}</span>
+                  </button>
+                </mat-menu>
+              </ng-container>
+            </span>
+          </ng-template>
+        </td>
+        <td mat-footer-cell *matFooterCellDef>{{ footerValue(col.field) }}</td>
+      </ng-container>
+      <tr
+        mat-header-row
+        *matHeaderRowDef="displayedColumns"
+        cdkDropList
+        cdkDropListOrientation="horizontal"
+        (cdkDropListDropped)="dropColumn($event)"
+      ></tr>
+      <!--
+        Rows only advertise interactivity when the consumer asked for it:
+        without rowClickable there is no pointer cursor, no tab stop and no
+        Enter handler, so a plain grid behaves exactly as before.
+      -->
+      <tr
+        mat-row
+        *matRowDef="let row; columns: displayedColumns"
+        [ngClass]="rowClassFor(row)"
+        [class.k-row-clickable]="rowClickable"
+        [attr.tabindex]="rowClickable ? 0 : null"
+        [attr.role]="rowClickable ? 'button' : null"
+        (click)="onRowClick(row)"
+        (keydown.enter)="onRowClick(row)"
+        (keydown.space)="onRowClick(row)"
+      ></tr>
+      <!-- Emitted only when a footer map was supplied. -->
+      <tr
+        mat-footer-row
+        *matFooterRowDef="displayedColumns"
+        [class.k-footer-hidden]="!footer"
+      ></tr>
+    </table>
+    <mat-paginator
+      [pageSize]="pageSize"
+      [pageSizeOptions]="[5, 10, 20, 50]"
+      showFirstLastButtons
+    ></mat-paginator>
+  </div>
+</div>
