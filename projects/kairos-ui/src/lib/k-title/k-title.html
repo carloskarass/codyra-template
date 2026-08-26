@@ -1,1 +1,11 @@
-<h1 class="k-title">{{ text }}</h1>
+@switch (level) {
+  @case (2) {
+    <h2 class="k-title" [ngClass]="modifierClasses">{{ text }}</h2>
+  }
+  @case (3) {
+    <h3 class="k-title" [ngClass]="modifierClasses">{{ text }}</h3>
+  }
+  @default {
+    <h1 class="k-title" [ngClass]="modifierClasses">{{ text }}</h1>
+  }
+}

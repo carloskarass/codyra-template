@@ -1,0 +1,10 @@
+---
+description: Local mockAuth is the default; do not send login to Keycloak unless asked
+alwaysApply: true
+---
+
+# Local mock, no Keycloak login
+
+`npm start` → `mockAuth: true`. Auth guard auto-enters a local session. Never redirect to Keycloak on the default config.
+
+Restore KairAccess: `npm run start:kairaccess` (`environment.hosted.ts`: `https://keycloak.codyra.com.mx`, realm `kairaccess`, client `kairaccess-spa`, port 4210).
