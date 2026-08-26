@@ -27,3 +27,31 @@
     text-align: center;
   }
 }
+
+/* Size variants. 'lg' (no modifier class) is the original, only size k-title
+   ever had, so unmodified consumers render byte-identical to before. */
+.k-title--size-md {
+  font-size: var(--text-2xl, 2rem);
+}
+
+.k-title--size-sm {
+  font-size: var(--text-xl, 1.5rem);
+}
+
+@media (max-width: 900px) {
+  .k-title--size-md {
+    font-size: var(--text-lg, 1.25rem);
+  }
+
+  .k-title--size-sm {
+    font-size: var(--text-base, 1rem);
+  }
+}
+
+/* Compact density: tighter line-height/letter-spacing for headers stacked
+   inside dense layouts (cards, table toolbars) where the default 1.1
+   line-height and 1px tracking read as too loose. */
+.k-title--density-compact {
+  line-height: 1;
+  letter-spacing: 0.2px;
+}

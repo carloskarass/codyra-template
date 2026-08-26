@@ -1,7 +1,7 @@
 # Demo-App (codyra-template)
 
-Starter Angular 20 de Codyra. Entra con el **mismo Keycloak que KairAccess**
-(realm `kairaccess`, client `kairaccess-spa`). No sustituye ese frontend.
+Starter Angular 20 de Codyra. Por defecto entra en **local** (mockAuth, sin
+Keycloak). La config de KairAccess queda en `environment.hosted.ts`.
 
 ## Arranque
 
@@ -11,20 +11,17 @@ npm ci
 npm start
 ```
 
-Queda en **http://localhost:4210** (el 4200 lo usa KairAccess).
+Queda en **http://localhost:4210**. Entra directo, sin login de Keycloak.
 
-`npm start` usa el IdP de producción: **https://keycloak.codyra.com.mx**
-(el mismo de https://kairaccess.codyra.com.mx). El login redirige ahí y
-vuelve al template con Authorization Code + PKCE.
-
-Si tenés Keycloak local en `:8080`:
+Para volver al IdP de KairAccess:
 
 ```bash
-npm run start:local
+npm run start:kairaccess
 ```
 
-El client `kairaccess-spa` tiene que permitir estos orígenes (Valid Redirect
-URIs + Web Origins):
+Usa `environment.hosted.ts` (`https://keycloak.codyra.com.mx`, realm
+`kairaccess`, client `kairaccess-spa`). El client `kairaccess-spa` tiene que
+permitir estos orígenes (Valid Redirect URIs + Web Origins) o el login falla:
 
 - `http://localhost:4210/*`
 - `http://127.0.0.1:4210/*`
@@ -39,7 +36,3 @@ URIs + Web Origins):
 - `/demo` — catálogo de componentes
 - `/items` — CRUD de ejemplo **en memoria** (no es un recurso del backend)
 - Perfil — popup en el header
-
-## Subir
-
-El remoto es `https://github.com/carloskarass/codyra-template.git`.

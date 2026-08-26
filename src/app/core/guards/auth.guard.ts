@@ -2,7 +2,6 @@ import { CanActivateFn } from '@angular/router';
 import { inject } from '@angular/core';
 import { AuthService } from '../../services/auth.service';
 import { KeycloakAuthService } from '../../services/keycloak-auth.service';
-import { Router } from '@angular/router';
 import { returnUriFor } from '../../shared/auth/return-uri';
 import { environment } from '../../../environments/environment';
 
@@ -14,7 +13,6 @@ import { environment } from '../../../environments/environment';
 export const authGuard: CanActivateFn = async () => {
   const auth = inject(AuthService);
   const keycloak = inject(KeycloakAuthService);
-  const router = inject(Router);
   if (!auth.isAuthenticated()) {
     try {
       await auth.bootstrap();
@@ -23,7 +21,9 @@ export const authGuard: CanActivateFn = async () => {
     }
   }
   if (!auth.isAuthenticated() && environment.mockAuth) {
-    return router.createUrlTree(['/login']);
+    auth.enterLocalSession();
+    await auth.loadPermissions();
+    return true;
   }
   if (!auth.isAuthenticated()) {
     // Redirect to Keycloak to start Authorization Code + PKCE. The callback

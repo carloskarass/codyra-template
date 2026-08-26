@@ -3,7 +3,7 @@ const appOrigin =
     ? window.location.origin
     : 'http://127.0.0.1:4210';
 
-// Same IdP as KairAccess production, used when there is no Keycloak on :8080.
+// KairAccess restore config. Use with `npm run start:kairaccess`.
 export const environment = {
   production: false,
   mockAuth: false,

@@ -1,6 +1,9 @@
 {
   "name": "@carloskarass/kairos-ui",
   "version": "0.0.14",
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  },
   "peerDependencies": {
     "@angular/common": "^20.0.0",
     "@angular/core": "^20.0.0"
